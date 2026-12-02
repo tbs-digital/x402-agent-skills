@@ -1,0 +1,51 @@
+# Maintaining
+
+The skills are checked against saved copies of the service's public documents in `tests/fixtures/`:
+
+| File | Source (GET, free) |
+|---|---|
+| `openapi.json` | `https://x402.tbs-digital.com/openapi.json` |
+| `llms.txt` | `https://x402.tbs-digital.com/llms.txt` |
+| `x402.json` | `https://x402.tbs-digital.com/.well-known/x402.json` |
+| `challenge-weather-current.headers.txt`, `.body.json` | an unpaid `GET https://x402.tbs-digital.com/weather/current` (HTTP 402 headers and body) |
+| `FETCHED_AT` | time of the refresh, UTC |
+
+## Refresh the fixtures
+
+```bash
+cd tests/fixtures
+UA="x402-agent-skills-maintainer (x402@tbs-digital.com)"
+curl -fsS -A "$UA" https://x402.tbs-digital.com/openapi.json -o openapi.json
+curl -fsS -A "$UA" https://x402.tbs-digital.com/llms.txt -o llms.txt
+curl -fsS -A "$UA" https://x402.tbs-digital.com/.well-known/x402.json -o x402.json
+curl -sS -A "$UA" -D challenge-weather-current.headers.txt -o challenge-weather-current.body.json https://x402.tbs-digital.com/weather/current
+date -u +%Y-%m-%dT%H:%M:%SZ > FETCHED_AT
+cd ../..
+node tests/tools/make-all-routes.mjs      # regenerates references/all-routes.md
+node --test
+```
+
+The challenge request is unpaid and free. Nothing in the tests calls the service.
+
+## What fails when the service changes
+
+| Change in the service | Failing test message | What to do |
+|---|---|---|
+| A price changes | `<route> price X differs from x-payment-info Y` or `writes X USDC, not in the saved documents` | edit the price in the skill table and in any sentence that writes it, then rerun |
+| A route is removed or renamed | `<route> is not in openapi.json` | edit or remove the route in the skill |
+| A parameter is removed or renamed | `parameter "p" of <route> is not in openapi.json` | edit the table and the examples of the skill |
+| A route or a parameter is added | `all-routes.md ... run node tests/tools/make-all-routes.mjs` | regenerate it, then add the route to the skill that fits (nothing forces the skill text, so read the diff of `openapi.json`) |
+| A guarantee sentence in `llms.txt` is reworded | `not in llms.txt: <sentence>` (skill and README quote them) | copy the new wording; if a guarantee is dropped, remove the sentence everywhere |
+| The YouTube length or generation prices change | `the saved documents no longer state 0.05` (and similar) | update the YouTube skill and the numbers expected in the test |
+| The challenge changes network, asset or scheme | the `checkChallenge` and mock tests fail | read the new challenge first; the scripts accept only USDC on Base (`eip155:8453`, scheme `exact`) and must stay that way unless the service announces more |
+| A free document disappears from `llms.txt` | `free documents named in the skills are listed` | remove it from the skills |
+
+## Rules for what goes into the repository
+
+The repository is public. The scan in `tests/forbidden.test.mjs` enforces them: only the hosts it lists, only `x402@tbs-digital.com` as contact, no key-shaped string, no figures about usage or sales, no network other than Base announced as accepted, no unreleased feature. Prices come only from `x-payment-info`; guarantees are copied from `llms.txt`.
+
+## Release
+
+Bump `version` in `.claude-plugin/plugin.json` and in the `metadata.version` of the skills that changed, run `node --test`, commit, tag.
+
+If you change the paying scripts, run them once against the local mock with the optional payment libraries installed in a scratch folder (the tests cover the refusals and the price check without them).
