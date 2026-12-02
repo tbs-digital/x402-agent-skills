@@ -10,7 +10,7 @@ metadata:
 
 # Sanctions name screening by x402
 
-Paying: use the `x402-pay-and-call` skill (price check first, then pay only after the user agrees to the price, with a maximum per call). Base address: `https://x402.tbs-digital.com`.
+Paying: use the `x402-pay-and-call` skill (same repository: install it too if it is missing). Price check first; pay only after the user agrees to the route, the price and a total budget, with a maximum per call. Base address: `https://x402.tbs-digital.com`.
 
 ## Routes
 
@@ -29,11 +29,11 @@ Before paying, call the free `GET /screen/status`: it gives `refreshed_at` for e
 ## Reading the answer
 
 1. `matches`: the first pass, scored 0 to 1 against names and aliases, kept at or above `min_score`. Each has `name`, `score`, `list`, `program`, `type`, `source_ref`, `matched_alias`. It is never filtered.
-2. `first_pass_review.labels`: one label per match (join on `source_ref`): `strong`, `moderate` or `weak`. A label never removes a match. `weak` means likely a coincidence (a near spelling, or only common words shared): review if cheap, not a verdict. `review_count` is the number of matches not labelled weak.
+2. `first_pass_review.labels`: one label per match (join on `source_ref`), each with a `strength` and a `reason`: `strong`, `moderate` or `weak`. A label never removes a match. `weak` means likely a coincidence (a near spelling, or only common words shared): review if cheap, not a verdict. `review_count` is the number of matches not labelled weak.
 3. `possible_matches`: respelled or reordered names that the first pass did not return, each with a status, a reason and a strength.
 4. `lists_checked` and `disclaimer`: show them to the user.
 
-Suggested reading rule for a human reviewer: a `strong` label, or a score of 0.75 or more, goes to a person. Only `weak` matches means "no likely match; coincidences listed". Read `possible_matches` before saying "clear".
+Set your own review rule for what goes to a person; the labels only rank the matches. Only `weak` matches means "no likely match; coincidences listed". Read `possible_matches` before saying "clear".
 
 ## Traps
 

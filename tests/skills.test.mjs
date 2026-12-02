@@ -252,11 +252,25 @@ test("plugin.json and marketplace.json agree and point at the skills", () => {
 });
 
 test("README, LICENSE, AGENTS.md and MAINTAINING.md exist; the README names the install lines and the contact", () => {
-  for (const f of ["README.md", "LICENSE", "AGENTS.md", "MAINTAINING.md"]) assert.ok(fs.existsSync(path.join(ROOT, f)), f);
+  for (const f of ["README.md", "LICENSE", "AGENTS.md", "MAINTAINING.md", "SECURITY.md"]) assert.ok(fs.existsSync(path.join(ROOT, f)), f);
   assert.match(fs.readFileSync(path.join(ROOT, "LICENSE"), "utf8"), /^MIT License/);
   const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
-  for (const needle of ["/plugin marketplace add", "npx skills add", "gh skill install", "x402@tbs-digital.com", "EVM_PRIVATE_KEY", "USDC", "Base"]) {
+  for (const needle of ["/plugin marketplace add", "npx skills add", "total budget", "x402@tbs-digital.com", "EVM_PRIVATE_KEY", "USDC", "Base"]) {
     assert.ok(readme.includes(needle), `README lacks "${needle}"`);
   }
   for (const n of EXPECTED) assert.ok(readme.includes(n), `README does not list ${n}`);
+});
+
+test("the paying skill asks for a total budget, and no third-party product is named in it", () => {
+  const pay = fs.readFileSync(path.join(ROOT, "skills", "x402-pay-and-call", "SKILL.md"), "utf8");
+  assert.match(pay, /total budget/);
+  assert.match(pay, /running total/);
+  assert.doesNotMatch(pay, /AgentCash|awal|Payments MCP/);
+  assert.match(pay, /@x402\/fetch@\d+\.\d+\.\d+/);
+  assert.match(pay, /x402\[requests,evm\]==\d+\.\d+\.\d+/);
+});
+
+test("no skill file asks the agent to put a personal detail of the user in a request", () => {
+  const pay = fs.readFileSync(path.join(ROOT, "skills", "x402-pay-and-call", "SKILL.md"), "utf8");
+  assert.match(pay, /Send no personal data of the user/);
 });

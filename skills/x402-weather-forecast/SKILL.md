@@ -10,7 +10,7 @@ metadata:
 
 # Weather by x402
 
-Paying: use the `x402-pay-and-call` skill (price check first, then pay only after the user agrees to the price, with a maximum per call). Base address: `https://x402.tbs-digital.com`.
+Paying: use the `x402-pay-and-call` skill (same repository: install it too if it is missing). Price check first; pay only after the user agrees to the route, the price and a total budget, with a maximum per call. Base address: `https://x402.tbs-digital.com`.
 
 ## Routes
 
@@ -33,7 +33,7 @@ Parameter rules:
 
 ## Which route
 
-- `/weather/current` is the broadest route: current conditions, 24-hour hourly series, 7-day daily forecast, air quality, solar, astronomy (sunrise, sunset, moon phase) and rule-derived alerts. Do not add `now`, `air-quality` or `solar` calls for the same place: `current` already holds those blocks.
+- `/weather/current` holds current conditions, 24-hour hourly series, 7-day daily forecast, air quality, solar, astronomy (sunrise, sunset, moon phase) and rule-derived alerts. Do not add `now`, `air-quality` or `solar` calls for the same place: `current` already holds those blocks.
 - `/weather/now`: current conditions only, plus today's min and max and an air-quality snapshot, no hourly series.
 - `/weather/air-quality`: European and US AQI, particulates, gases and pollen where available.
 - `/weather/solar`: shortwave, direct, diffuse and normal radiation, sunshine duration.

@@ -19,6 +19,7 @@ Every paid route lives at one address, `https://x402.tbs-digital.com/<route>`. Y
 3. Always pass `--max-usdc`. It is enforced by the script before anything is signed, and a second time by the x402 client library.
 4. The private key comes only from the environment variable `EVM_PRIVATE_KEY`. Never ask the user to paste it into the chat, never write it in a file, a command line or a log. Do not create a wallet for the user: they bring their own, funded with USDC on Base.
 5. Only Base mainnet USDC is accepted. The script refuses any other network or asset.
+6. Agree a total budget for the task with the user before the first payment. Keep a running total of what was paid; stop and ask when the next call would take the total past the budget, and report the total after each paid call. `--max-usdc` caps one call only.
 
 ## The flow
 
@@ -30,26 +31,32 @@ Every paid route lives at one address, `https://x402.tbs-digital.com/<route>`. Y
 
 ## Scripts
 
+The scripts are in the `scripts/` folder of this skill. `<skill>` below is the folder that holds this `SKILL.md` (for example `~/.claude/skills/x402-pay-and-call`, `.agents/skills/x402-pay-and-call` or `skills/x402-pay-and-call` in a clone): use its full path, from any working directory. The other x402 skills of this set depend on this one; if it is not installed next to them, install the whole repository.
+
 Price check, nothing paid (no dependency):
 
 ```bash
-node scripts/x402_call.mjs "https://x402.tbs-digital.com/weather/current?city=Paris" --max-usdc 0.01
-python3 scripts/x402_call.py "https://x402.tbs-digital.com/weather/current?city=Paris" --max-usdc 0.01
+node <skill>/scripts/x402_call.mjs "https://x402.tbs-digital.com/weather/current?city=Paris" --max-usdc 0.01
+python3 <skill>/scripts/x402_call.py "https://x402.tbs-digital.com/weather/current?city=Paris" --max-usdc 0.01
 ```
 
-Pay (after the user's yes), with the key in the environment:
+Pay (after the user's yes), with the key in the environment. The libraries are installed once, in the folder you run the script from; the versions below are the ones the scripts were tested with.
 
 ```bash
-npm i @x402/fetch @x402/evm viem        # once, Node
-EVM_PRIVATE_KEY=... node scripts/x402_call.mjs "<url>" --max-usdc 0.01 --pay
+# Node: install in the working directory, run from the same directory
+npm i @x402/fetch@2.33.0 @x402/evm@2.33.0 viem@2.58.8
+EVM_PRIVATE_KEY=... node <skill>/scripts/x402_call.mjs "<url>" --max-usdc 0.01 --pay
 
-pip install "x402[requests,evm]"        # once, Python
-EVM_PRIVATE_KEY=... python3 scripts/x402_call.py "<url>" --max-usdc 0.01 --pay
+# Python: a virtual environment (system pythons often refuse a bare pip install)
+python3 -m venv .x402venv && .x402venv/bin/pip install "x402[requests,evm]==2.29.0"
+EVM_PRIVATE_KEY=... .x402venv/bin/python <skill>/scripts/x402_call.py "<url>" --max-usdc 0.01 --pay
 ```
+
+`--max-usdc 0.01` and `--max-usdc=0.01` are both accepted. A `url` value that itself holds `?` or `&` is percent-encoded inside the query string.
 
 Both print one JSON object: `status`, `paid`, `price_usdc`, `receipt` and `body`. Exit codes: 0 ok, 1 HTTP error, 2 usage, 3 refused (price above the maximum, other network or asset, other host), 4 payment libraries missing, 5 key missing or malformed.
 
-The scripts call only `x402.tbs-digital.com` over https. If your agent already has a tool that signs x402 payments (for example AgentCash, Coinbase's `awal`, Payments MCP), you may use it instead; the same rules 1 to 5 apply.
+The scripts call only `x402.tbs-digital.com` over https. If your agent already has a tool that signs x402 payments and enforces a maximum per payment, you may use it instead; the same rules 1 to 6 apply.
 
 A normal HTTP client (curl, requests, httpx, fetch) with a `User-Agent` that names your agent works. Python's bare `urllib` signature and `libwww-perl` can be refused by the edge before the service answers (HTTP 403, `error code: 1010`): the scripts send their own `User-Agent`.
 
@@ -102,7 +109,7 @@ All paid routes with their prices: `references/all-routes.md`. Challenge fields:
 
 ## Free feedback
 
-`POST https://x402.tbs-digital.com/feedback`, `Content-Type: application/json`, body up to 4096 bytes. Fields: `route` (`general` or a paid path), `kind` (`missing`, `wrong`, `improve`, `price`, `praise` or `other`), `message` (10 to 1000 characters, at most 12 lines), optional `contact`, `request_id`, `tx`. Nothing is shown publicly. `GET /feedback` lists the fields and limits. Use it when a route lacks a field you needed or an answer looks wrong.
+`POST https://x402.tbs-digital.com/feedback`, `Content-Type: application/json`, body up to 4096 bytes. Fields: `route` (`general` or a paid path), `kind` (`missing`, `wrong`, `improve`, `price`, `praise` or `other`), `message` (10 to 1000 characters, at most 12 lines), optional `contact`, `request_id`, `tx`. Nothing is shown publicly. `GET /feedback` lists the fields and limits. Use it when a route lacks a field you needed or an answer looks wrong. Send no personal data of the user; `contact` is optional and only with the user's agreement.
 
 ## Contact
 

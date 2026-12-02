@@ -10,7 +10,7 @@ metadata:
 
 # Geocoding by x402
 
-Paying: use the `x402-pay-and-call` skill (price check first, then pay only after the user agrees to the price, with a maximum per call). Base address: `https://x402.tbs-digital.com`.
+Paying: use the `x402-pay-and-call` skill (same repository: install it too if it is missing). Price check first; pay only after the user agrees to the route, the price and a total budget, with a maximum per call. Base address: `https://x402.tbs-digital.com`.
 
 ## Routes
 

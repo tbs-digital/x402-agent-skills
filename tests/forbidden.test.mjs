@@ -6,7 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { FIX, ROOT } from "./helpers/mock.mjs";
 
-/** Files of the repository (tracked or not), minus the saved fixtures and the tests that hold the rules. */
+/** Files of the repository (tracked or not), minus the saved fixtures and the file that holds the rules. */
 function publicFiles() {
   const out = [];
   const walk = (dir) => {
@@ -20,7 +20,8 @@ function publicFiles() {
   walk(ROOT);
   return out.filter((f) => {
     const rel = path.relative(ROOT, f);
-    return !rel.startsWith("tests/");
+    // the tests and helpers are published too: scanned, except the file that holds the rules and the saved documents
+    return rel !== "tests/forbidden.test.mjs" && rel !== "tests/scripts.test.mjs" && !rel.startsWith("tests/fixtures/");
   });
 }
 const files = publicFiles();
@@ -131,7 +132,7 @@ test("no network other than Base is announced as accepted, and no plan or future
 });
 
 test("superlatives are absent (no claim without proof)", () => {
-  const re = /\b(?:the best (?:api|data|service|price|solution|way|choice|option|tool|provider|source)|fastest|(?<!if )cheap(?:est)?|flagship|most (?:complete|reliable|accurate)|leading|unmatched|world-class|revolutionary|#1|number one|guaranteed uptime)\b/i;
+  const re = /\b(?:the best (?:api|data|service|price|solution|way|choice|option|tool|provider|source)|fastest|broadest|widest|richest|(?<!if )cheap(?:est)?|flagship|most (?:complete|reliable|accurate)|leading|unmatched|world-class|revolutionary|#1|number one|guaranteed uptime)\b/i;
   const bad = lines().filter(({ line }) => re.test(line)).map(({ rel, n, line }) => `${rel}:${n} ${line.trim().slice(0, 80)}`);
   assert.deepEqual(bad, []);
 });
@@ -163,4 +164,12 @@ test("the scripts make requests only to the user-supplied URL (checked against o
 test("git: no remote is configured", () => {
   const r = spawnSync("git", ["-C", ROOT, "remote"], { encoding: "utf8" });
   assert.equal(r.stdout.trim(), "", "this repository must not have a remote before publication");
+});
+
+test("the saved documents carry no field that reports our own usage", () => {
+  const re = /"(?:payers|payer_count|settlements|settlement_count|last_called(?:_at)?|call_count|total_calls|calls_(?:24h|7d|30d)|sales(?:_count)?|revenue|usage_count)"\s*:/i;
+  for (const f of fs.readdirSync(FIX)) {
+    const text = fs.readFileSync(path.join(FIX, f), "utf8");
+    assert.doesNotMatch(text, re, `${f} has a usage-like field: refresh the fixture and read it before saving`);
+  }
 });

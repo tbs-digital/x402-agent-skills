@@ -13,6 +13,7 @@
 //      which enforce the same maximum a second time before signing
 // Exit codes: 0 ok, 1 http error, 2 usage, 3 refused (price, network, asset or host),
 //             4 payment libraries missing, 5 key missing or malformed.
+import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 
 export const BASE_NETWORK = "eip155:8453";
@@ -109,12 +110,25 @@ export function checkChallenge(challenge, maxAtomic) {
   return summary;
 }
 
+// ESM resolves a bare name from the folder of THIS script, not from the folder the agent installed
+// the libraries in. Look in the working directory first (where `npm i` was run), then next to the script.
+async function importLibrary(name) {
+  try {
+    const fromCwd = createRequire(pathToFileURL(`${process.cwd()}/`));
+    const mod = await import(pathToFileURL(fromCwd.resolve(name)).href);
+    return typeof mod.default === "object" && mod.default !== null ? { ...mod.default, ...mod } : mod;
+  } catch {
+    return import(name);
+  }
+}
+
 function parseArgs(argv) {
   const args = { pay: false, url: null, maxUsdc: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--pay") args.pay = true;
     else if (a === "--max-usdc") args.maxUsdc = argv[++i];
+    else if (a.startsWith("--max-usdc=")) args.maxUsdc = a.slice("--max-usdc=".length);
     else if (a.startsWith("--")) throw new Refusal(`unknown option ${a}`, 2);
     else if (!args.url) args.url = a;
     else throw new Refusal("one URL only", 2);
@@ -158,13 +172,13 @@ export async function main(argv, env = process.env, out = console) {
   let libs;
   try {
     const [fetchLib, evmLib, viem] = await Promise.all([
-      import("@x402/fetch"),
-      import("@x402/evm"),
-      import("viem/accounts"),
+      importLibrary("@x402/fetch"),
+      importLibrary("@x402/evm"),
+      importLibrary("viem/accounts"),
     ]);
     libs = { ...fetchLib, ...evmLib, ...viem };
   } catch {
-    throw new Refusal("payment libraries missing. Run: npm i @x402/fetch @x402/evm viem", 4);
+    throw new Refusal("payment libraries missing. Run: npm i @x402/fetch@2.33.0 @x402/evm@2.33.0 viem@2.58.8 (in the folder you run this from)", 4);
   }
   const account = libs.privateKeyToAccount(key);
   const payingFetch = libs.wrapFetchWithPaymentFromConfig(plainFetch, {

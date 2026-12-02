@@ -4,7 +4,7 @@ Common to every route: `request_id`, `generated_at`, `source`, `location` (`lat`
 
 `current` block (`/weather/current`, `/weather/now`): `temp_c`, `feels_like_c`, `humidity_pct`, `wind_kmh`, `condition`, `condition_code` (WMO code as a string), `observed_at` (local) and `observed_at_utc`, then `pressure_hpa`, `cloud_cover_pct`, `wind_dir_deg`, `wind_gust_kmh`, `precipitation_mm`, `uv_index`, `is_day`, `dew_point_c`, `visibility_m`.
 
-`/weather/current` adds `forecast` (`hourly` for 24 hours, `daily` for 7 days), `air_quality`, `solar`, `alerts[]` and `astronomy`. `/weather/now` adds `today` (min, max, sunrise, sunset) and an air-quality snapshot.
+`/weather/current` adds `forecast` (`hourly` for 24 hours, `daily` for 7 days), `air_quality`, `solar`, `alerts[]` (each with `code`, `severity`, `message`) and `astronomy` (`sunrise`, `sunset`, `solar_noon`, `day_length_h`, `moonrise`, `moonset`, `moon_phase`, `moon_phase_name`, `moon_illumination_pct`). `/weather/now` adds `today` (min, max, sunrise, sunset) and an air-quality snapshot.
 
 `/weather/air-quality`: `aqi_european`, `aqi_us`, `pm2_5`, `pm10`, `ozone`, `no2`, `so2`, `co`, pollen fields where available.
 

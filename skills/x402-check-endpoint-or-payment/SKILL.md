@@ -10,7 +10,7 @@ metadata:
 
 # Check an endpoint or a payment by x402
 
-Paying: use the `x402-pay-and-call` skill (price check first, then pay only after the user agrees to the price, with a maximum per call). Base address: `https://x402.tbs-digital.com`.
+Paying: use the `x402-pay-and-call` skill (same repository: install it too if it is missing). Price check first; pay only after the user agrees to the route, the price and a total budget, with a maximum per call. Base address: `https://x402.tbs-digital.com`.
 
 ## Routes
 
@@ -20,9 +20,9 @@ Paying: use the `x402-pay-and-call` skill (price check first, then pay only afte
 | `GET /crypto/payment-status` | 0.002 | `tx` or `receipt`; optional `pay_to`, `payer`, `amount`, `sent_at` |
 | `GET /crypto/ping` | 0.002 | optional `echo` |
 
-Examples: `/crypto/x402-check?url=https://x402.tbs-digital.com/weather/current`, `/crypto/payment-status?tx=0x7d912e716c5ccd5d7f2a1471b09249557bbd406465a7baa8f1457cdc5e824e0c`, `/crypto/ping?echo=my-client-check`.
+Examples: `/crypto/x402-check?url=https%3A%2F%2Fx402.tbs-digital.com%2Fweather%2Fcurrent`, `/crypto/payment-status?tx=<your transaction hash>`, `/crypto/ping?echo=my-client-check`.
 
-- `url`: the https URL of the endpoint, on a public DNS name and the default port. `method`: `GET` (default) or `POST`.
+- `url`: the https URL of the endpoint, percent-encoded when it carries its own `?` or `&` (otherwise the rest is read as parameters of this route), on a public DNS name and the default port. `method`: `GET` (default) or `POST`.
 - `tx`: a Base mainnet transaction hash (0x and 64 hex characters). `receipt`: the base64 `PAYMENT-RESPONSE` header a seller returned. Either alone is valid; both must name the same transaction.
 - `pay_to`, `payer`: expected recipient and sender. `amount`: expected USDC amount, a decimal string with up to 6 decimals. `sent_at`: when you sent the payment, ISO-8601 with a time zone, or epoch seconds.
 - `echo`: 1 to 64 characters among letters, digits, dot, underscore and hyphen; returned as is.

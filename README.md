@@ -23,23 +23,17 @@ Every skill except the first one names its routes, parameters, prices and traps,
 
 ## Install
 
-Claude Code (plugin marketplace):
-
-```
-/plugin marketplace add OWNER/x402-agent-skills
-/plugin install x402-agent-skills@tbs-x402
-```
-
 Many agents at once (Claude Code, Codex, Cursor, Gemini CLI and others) with the `skills` CLI:
 
 ```
 npx skills add OWNER/x402-agent-skills
 ```
 
-GitHub CLI:
+Claude Code (plugin marketplace):
 
 ```
-gh skill install OWNER/x402-agent-skills
+/plugin marketplace add OWNER/x402-agent-skills
+/plugin install x402-agent-skills@tbs-x402
 ```
 
 OpenAI Codex: use the skill installer with the GitHub folder URL of a skill (for example `https://github.com/OWNER/x402-agent-skills/tree/main/skills/x402-pay-and-call`), or copy the folders of `skills/` into `.agents/skills/` of your project or `~/.agents/skills/`.
@@ -48,13 +42,12 @@ Gemini CLI: `gemini skills install https://github.com/OWNER/x402-agent-skills --
 
 Any other client that reads Agent Skills: copy the folders of `skills/` into the folder where that client looks for skills. `AGENTS.md` at the root gives the short version for agents that read it.
 
-Replace `OWNER` with the account that hosts this repository.
-
 ## How paying works
 
 - Payment is in USDC on Base mainnet (network `eip155:8453`). It is the only network and asset accepted.
 - A request without payment answers HTTP 402 with the exact price in the `payment-required` header, before you pay anything. The price check is free.
 - You sign the payment with your own wallet. The key is read only from the environment variable `EVM_PRIVATE_KEY`; the skills never ask for it in the conversation and never create a wallet.
+- Paying needs your approval and a cap. The skill tells the agent to agree a total budget with you first, to ask before every payment, and to stop when the next call would pass the budget; each script call also carries a maximum per call.
 - The scripts of `x402-pay-and-call` (`scripts/x402_call.mjs` for Node, `scripts/x402_call.py` for Python) require `--max-usdc`, refuse any price above it before anything is signed, and pay only when `--pay` is given. The skill tells the agent to run `--pay` only after the user has agreed to that route and that price.
 - Guarantees, as published in the service's `llms.txt`:
 
@@ -71,7 +64,7 @@ Prices are listed per route in `skills/x402-pay-and-call/references/all-routes.m
 
 - `x402.tbs-digital.com`: the service itself (price checks, paid routes, free routes, `/feedback`). The scripts refuse any other host.
 - `sec.gov`: the `x402-sec-filings` skill returns links to filing documents there; fetching them is up to the agent and free.
-- Package registries when you install the optional payment libraries: `@x402/fetch`, `@x402/evm` and `viem` on npm, or `x402[requests,evm]` on PyPI.
+- Package registries when you install the optional payment libraries: `@x402/fetch@2.33.0`, `@x402/evm@2.33.0` and `viem@2.58.8` on npm, or `x402[requests,evm]==2.29.0` on PyPI (the versions the scripts were tested with).
 
 The skill texts are static: they do not tell the agent to fetch instructions from anywhere.
 
@@ -81,7 +74,7 @@ The skill texts are static: they do not tell the agent to fetch instructions fro
 node --test
 ```
 
-No network and nothing to install. The tests check that every `SKILL.md` has valid frontmatter, that every route and parameter a skill names exists in the saved `tests/fixtures/openapi.json`, that every written price equals the saved `x-payment-info`, that the scripts accept the saved 402 challenge through a local mock and refuse when the price exceeds the maximum, and that no file contains secrets or hosts other than the ones listed above. See `MAINTAINING.md` to refresh the fixtures.
+No network and nothing to install. The tests check that every `SKILL.md` has valid frontmatter, that every route and parameter a skill names exists in the saved `tests/fixtures/openapi.json`, that every written price equals the saved `x-payment-info`, that the scripts accept the saved 402 challenge through a local mock and refuse when the price exceeds the maximum, and that no file contains a secret, a personal detail or an address other than the one listed.
 
 ## Contact
 

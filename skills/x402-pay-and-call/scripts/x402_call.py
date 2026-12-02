@@ -160,6 +160,8 @@ def main(argv: list[str], env: dict[str, str] | None = None) -> int:
         elif a == "--max-usdc":
             i += 1
             max_usdc = argv[i] if i < len(argv) else None
+        elif a.startswith("--max-usdc="):
+            max_usdc = a.split("=", 1)[1]
         elif a.startswith("--"):
             raise Refusal(f"unknown option {a}", 2)
         elif url is None:
@@ -193,7 +195,12 @@ def main(argv: list[str], env: dict[str, str] | None = None) -> int:
         from x402.mechanisms.evm.exact import register_exact_evm_client
         from x402.mechanisms.evm.signers import EthAccountSigner
     except ImportError as exc:
-        raise Refusal('payment libraries missing. Run: pip install "x402[requests,evm]"', 4) from exc
+        raise Refusal(
+            "payment libraries missing. Run: python3 -m venv .x402venv && "
+            '.x402venv/bin/pip install "x402[requests,evm]==2.29.0" '
+            "then run this script with .x402venv/bin/python",
+            4,
+        ) from exc
 
     client = x402ClientSync()
     client.set_spend_controls({"max_amount_per_payment": f"${format_usdc(max_atomic)}"})

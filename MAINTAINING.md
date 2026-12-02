@@ -48,4 +48,13 @@ The repository is public. The scan in `tests/forbidden.test.mjs` enforces them: 
 
 Bump `version` in `.claude-plugin/plugin.json` and in the `metadata.version` of the skills that changed, run `node --test`, commit, tag.
 
-If you change the paying scripts, run them once against the local mock with the optional payment libraries installed in a scratch folder (the tests cover the refusals and the price check without them).
+If you change the paying scripts, run them once against the local mock with the real payment libraries installed in a scratch folder, and run them from another folder than the one holding the libraries (the tests cover the refusals, the price check and the library lookup with stand-in packages). Last run: 2026-12-02, `@x402/fetch@2.33.0`, `@x402/evm@2.33.0`, `viem@2.58.8`, `x402==2.29.0`, against the local mock: Node and Python both paid once, receipt read. The versions written in `x402-pay-and-call/SKILL.md` and the README are the tested ones; change them together with this line after a new run.
+
+## Publish checklist
+
+1. The repository gets its public address: replace every `OWNER` in one pass, add `repository` to `.claude-plugin/plugin.json`, then `node tests/tools/prepublish.mjs` must print `prepublish: ok` (it fails until then, on purpose).
+2. Licence: the repository is MIT. Decide MIT or MIT-0 before submitting to a directory that republishes under MIT-0; if MIT-0, change `LICENSE`, the `license:` line of each `SKILL.md`, `plugin.json`, `package.json` and the README in one commit.
+3. Repository About line: Agent Skills to call pay-per-call x402 APIs (weather, company registers, sanctions screening, SEC filings, geocoding, crypto data, YouTube transcripts), paid in USDC on Base. Topics: `agent-skills`, `claude-skills`, `claude-code-plugin`, `claude-code-marketplace`, `codex-skills`, `openclaw-skills`, `skill-md`, `agentskills`, `x402`, `http-402`, `ai-payments`, `agentic-payments`, `usdc`, `base`, `micropayments`, `pay-per-call`.
+4. The skill folder names of this repository (`x402-pay-and-call`, `x402-weather-forecast`, `x402-crypto-defi-data`, `x402-sanctions-screening`...) are the names to submit to every directory; the plugin name is permanent once published.
+5. A paying skill submitted to a directory is a separate decision of the owner: the total-budget rule and the per-call cap are in `x402-pay-and-call`.
+

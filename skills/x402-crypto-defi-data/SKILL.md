@@ -10,14 +10,14 @@ metadata:
 
 # Crypto prices, market data and DeFi by x402
 
-Paying: use the `x402-pay-and-call` skill (price check first, then pay only after the user agrees to the price, with a maximum per call). Base address: `https://x402.tbs-digital.com`.
+Paying: use the `x402-pay-and-call` skill (same repository: install it too if it is missing). Price check first; pay only after the user agrees to the route, the price and a total budget, with a maximum per call. Base address: `https://x402.tbs-digital.com`.
 
 ## Routes
 
 | Route | Price (USDC) | Parameters |
 |---|---|---|
-| `GET /crypto/price` | 0.002 | `symbols` or `coins` |
-| `GET /crypto/market` | 0.002 | `symbol` or `id` |
+| `GET /crypto/price` | 0.002 | `symbols` (required); optional `coins` |
+| `GET /crypto/market` | 0.002 | `symbol` (required); optional `id` |
 | `GET /defi/tvl` | 0.002 | optional `protocol`, `chain` |
 | `GET /defi/yields` | 0.002 | optional `chain`, `project`, `symbol`, `min_tvl`, `include_outliers`, `stablecoin`, `limit` |
 | `GET /crypto/bundle` | 0.002 | optional `symbols`, `chain` |
@@ -25,8 +25,8 @@ Paying: use the `x402-pay-and-call` skill (price check first, then pay only afte
 Examples: `/crypto/price?symbols=btc,eth`, `/crypto/market?symbol=btc`, `/defi/tvl?protocol=aave`, `/defi/tvl?chain=Ethereum`, `/defi/yields?chain=Ethereum&project=aave-v3&symbol=USDC&stablecoin=true&limit=20`, `/crypto/bundle?symbols=btc,eth&chain=Ethereum`.
 
 Values:
-- `symbols`: comma-separated tickers (btc, eth, sol, usdc, usdt, bnb, xrp, ada, doge, matic, pol), up to 50 coins per call. `coins`: comma-separated DefiLlama coin keys such as `coingecko:ethereum`; it wins over `symbols` when both are sent, and the answer then carries `warnings`.
-- `symbol`: one ticker. `id`: a Coinpaprika id such as `btc-bitcoin`; it wins over `symbol`, with `warnings`.
+- `symbols`: comma-separated tickers (btc, eth, sol, usdc, usdt, bnb, xrp, ada, doge, matic, pol), up to 50 coins per call. `symbols` is required on every call. `coins`: comma-separated DefiLlama coin keys such as `coingecko:ethereum`; it is sent in addition to `symbols` (for example `symbols=eth&coins=coingecko:ethereum`) and wins over it, and the answer then carries `warnings`.
+- `symbol`: one ticker, required. `id`: a Coinpaprika id such as `btc-bitcoin`, sent in addition to `symbol` (`symbol=btc&id=btc-bitcoin`); it wins over `symbol`, with `warnings`.
 - `protocol`: a DefiLlama protocol slug (lowercase). `chain`: a chain name (capitalised). With neither, `/defi/tvl` returns the top chains by TVL.
 - `min_tvl`: default 1000000; 0 removes the TVL floor only. `stablecoin` and `include_outliers`: true or false. `limit`: 1 to 50 (default 20).
 
@@ -42,7 +42,7 @@ Values:
 
 - `/crypto/bundle` replaces price, market, tvl and yields in one call, but its market block covers the first symbol only and its yields are the top few with a TVL floor. For another filter, use `/defi/yields`.
 - Yield outliers (pools flagged for an abnormal APY) are excluded unless `include_outliers=true`. A very high APY on a small TVL is usually an incentive or an outlier: compare `apy_base` with `apy_reward`.
-- A filter that leaves no pool, or a coin the source does not know, answers 404 `NO_DATA` (not billed) rather than an empty 200: relax the filter. An unknown ticker is a free 400: use `coins` for other tokens.
+- A filter that leaves no pool, or a coin the source does not know, answers 404 `NO_DATA` (not billed) rather than an empty 200: relax the filter. An unknown ticker is a free 400: add `coins` for other tokens.
 - Prices are not tick data: each row carries `observed_at`. Quote it when you report a price. No order book, no historical series, no trading advice.
 
 ## Never billed

@@ -10,7 +10,7 @@ metadata:
 
 # YouTube transcripts by x402
 
-Paying: use the `x402-pay-and-call` skill (price check first, then pay only after the user agrees to the price, with a maximum per call). Base address: `https://x402.tbs-digital.com`.
+Paying: use the `x402-pay-and-call` skill (same repository: install it too if it is missing). Price check first; pay only after the user agrees to the route, the price and a total budget, with a maximum per call. Base address: `https://x402.tbs-digital.com`.
 
 ## Routes
 
@@ -21,9 +21,9 @@ Paying: use the `x402-pay-and-call` skill (price check first, then pay only afte
 | `GET /youtube/generate/{job_id}` | free | `job_id` |
 | `GET /youtube/playlist` | free | `url`; optional `lang`, `format`, `page` |
 
-Example: `/youtube/transcript?url=https://www.youtube.com/watch?v=dQw4w9WgXcQ`.
+Examples: `/youtube/transcript?url=dQw4w9WgXcQ` (the 11-character id), `/youtube/transcript?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DdQw4w9WgXcQ` (a full URL, percent-encoded).
 
-- `url`: a video URL or an 11-character id, one video per call. A playlist URL is a free 400 that points to `/youtube/playlist`.
+- `url`: a video URL or an 11-character id, one video per call. Prefer the id. A full URL goes in percent-encoded (`encodeURIComponent`, `curl --data-urlencode`): an unencoded `&t=30s` or `&list=...` would be read as parameters of the route, not as part of the URL. A playlist URL is a free 400 that points to `/youtube/playlist`.
 - `lang`: preferred language among the video's original caption tracks (default `en`): a manual track in that language if there is one, else the video's own original track.
 - `format`: `text` (default), `timestamped`, `srt` or `vtt`.
 
@@ -38,14 +38,15 @@ The price follows the length of the video, and the 402 states it for that video 
 ## When the video has no captions
 
 1. `GET /youtube/transcript?url=...` answers a free 404 `NO_CAPTIONS`; its body carries a `generation` block with the `generate_url` and the price rule.
-2. `POST /youtube/generate?url=...` (free) answers 202 with `job_id`, `status`, `eta_s`, `price_usdc` and `status_url`. The price of the job is fixed when it is created: 0.003 USDC per minute of the video, minimum 0.02 and maximum 0.72 USDC, up to 240 minutes, paid on delivery only.
-3. Poll `GET /youtube/generate/{job_id}` (free) until `status` is `done`.
-4. `GET /youtube/transcript?job_id=<id>`: 425 `TOO_EARLY` with `Retry-After` while the job is not finished (not charged); 402 at the job's price once the text exists; 200 with the text once paid. A failed job is a free 404 (`JOB_NOT_FOUND`, `NO_SPEECH`, `LANGUAGE_UNCERTAIN`, `AUDIO_UNAVAILABLE`, `AUDIO_TOO_LARGE`), never charged.
+2. `POST /youtube/generate?url=...` (free; the scripts of `x402-pay-and-call` only send GET, so use curl: `curl -sS -X POST -A "<your agent name>" "https://x402.tbs-digital.com/youtube/generate?url=<id>"`) answers 202 with `job_id`, `status`, `eta_s`, `price_usdc` and `status_url`. The price of the job is fixed when it is created: 0.003 USDC per minute of the video, minimum 0.02 and maximum 0.72 USDC, up to 240 minutes, paid on delivery only.
+3. Poll `GET /youtube/generate/{job_id}` (free; `curl -sS -A "<your agent name>" "https://x402.tbs-digital.com/youtube/generate/<job_id>"`) until `status` is `done`.
+4. `GET /youtube/transcript?job_id=<id>`: 425 `TOO_EARLY` with `Retry-After` while the job is not finished (not charged; the script prints `{"status":425,"billed":false}` and exits 1: that is the signal to wait `Retry-After` seconds and run it again); 402 at the job's price once the text exists; 200 with the text once paid. A failed job is a free 404 (`JOB_NOT_FOUND`, `NO_SPEECH`, `LANGUAGE_UNCERTAIN`, `AUDIO_UNAVAILABLE`, `AUDIO_TOO_LARGE`), never charged.
 
 Show the job price to the user and get their yes before the paid call of step 4.
 
 ## Traps
 
+- Error names such as `NO_CAPTIONS` are the `error_code` values of the answer body; branch on the HTTP status first and read `error_code` for the reason.
 - Original language only: asking `lang=en` for a French video returns the French original and `language` says so. Compare `language` with `requested_language` before you summarise.
 - `job_id` and `url` are alternatives: send one of them.
 - A video that has captions refuses generation with 409 `CAPTIONS_AVAILABLE`: buy the captions instead. A video over 240 minutes is refused with a 400.

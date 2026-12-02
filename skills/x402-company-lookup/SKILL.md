@@ -10,19 +10,19 @@ metadata:
 
 # Company registers by x402
 
-Paying: use the `x402-pay-and-call` skill (price check first, then pay only after the user agrees to the price, with a maximum per call). Base address: `https://x402.tbs-digital.com`.
+Paying: use the `x402-pay-and-call` skill (same repository: install it too if it is missing). Price check first; pay only after the user agrees to the route, the price and a total budget, with a maximum per call. Base address: `https://x402.tbs-digital.com`.
 
 ## Routes
 
 | Route | Price (USDC) | Parameters |
 |---|---|---|
-| `GET /company/resolve` | 0.004 | `name` or `vat`; `country`; optional `director`, `city` |
+| `GET /company/resolve` | 0.004 | `name` and `country`; optional `vat`, `director`, `city` |
 | `GET /company/lookup` | 0.002 | `id`, `id_type`; optional `country` |
 
 Examples: `/company/resolve?name=TotalEnergies&country=fr`, `/company/lookup?id=542051180&id_type=siren`.
 
 Values:
-- `country` of resolve: `fr`, `eu`, `global`, `no`, `fi`, `ie` or `cz`. For `no`, `fi`, `ie`, `cz` the national register is asked by name (with GLEIF) and only entities of that country come back; a name is then required.
+- `name` and `country` are both required by resolve (a request without them is a free 400). `country` of resolve: `fr`, `eu`, `global`, `no`, `fi`, `ie` or `cz`. For `no`, `fi`, `ie`, `cz` the national register is asked by name (with GLEIF) and only entities of that country come back; a name is then required.
 - `id_type` of lookup: `siren`, `siret`, `vat`, `lei`, or `orgnr`, `y_tunnus`, `cro_number`, `ico` together with the matching `country` (`no`, `fi`, `ie`, `cz`). `country` is needed for a Norwegian organisation number (9 digits, the shape of a SIREN), a Finnish Y-tunnus (such as 0112038-9), an Irish CRO number and a Czech ICO (8 digits).
 - `director`: an officer surname, matched against French officers only. `city`: the registered-office city.
 

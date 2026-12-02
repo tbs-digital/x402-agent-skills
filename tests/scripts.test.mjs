@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { spawnSync, spawn } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { ROOT, savedChallenge, startMock } from "./helpers/mock.mjs";
@@ -167,7 +168,7 @@ for (const r of runners) {
 
 test("the cap check comes before the payment libraries in both sources", () => {
   const js = fs.readFileSync(NODE_SCRIPT, "utf8");
-  assert.ok(js.indexOf("checkChallenge(decodeChallenge") < js.indexOf('import("@x402/fetch")'));
+  assert.ok(js.indexOf("checkChallenge(decodeChallenge") < js.indexOf('importLibrary("@x402/fetch")'));
   assert.ok(js.indexOf("--pay needs EVM_PRIVATE_KEY") < js.indexOf("await plainFetch(url)"));
   const py = fs.readFileSync(PY_SCRIPT, "utf8");
   assert.ok(py.indexOf("check_challenge(decode_challenge") < py.indexOf("from x402 import"));
@@ -181,3 +182,64 @@ test("the key is read from the environment variable only", () => {
     assert.doesNotMatch(src, /0x[0-9a-fA-F]{64}/, `${file} embeds a key-shaped constant`);
   }
 });
+
+// Regression: ESM resolves bare names from the script's folder. An agent installs the libraries
+// in ITS project and runs the script from the skill folder: the script must find them from the
+// working directory. The stand-in packages below are written to a throwaway folder.
+test("node --pay finds payment libraries installed in the working directory, not next to the script", async () => {
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), "x402skills-libs-"));
+  const pkg = (name, main, source) => {
+    const dir = path.join(work, "node_modules", ...name.split("/"));
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name, version: "0.0.0", main }));
+    fs.writeFileSync(path.join(dir, main), source);
+  };
+  pkg("@x402/fetch", "index.js", `
+    exports.wrapFetchWithPaymentFromConfig = (f, cfg) => async (url) => {
+      if (!cfg.spendControls.maxAmountPerPayment) throw new Error("no cap");
+      const accepted = { amount: "2000" };
+      const sig = Buffer.from(JSON.stringify({ accepted, payload: { authorization: { from: "0xSTUB" } } })).toString("base64");
+      return f(url, { headers: { "payment-signature": sig } });
+    };
+    exports.decodePaymentResponseHeader = (h) => JSON.parse(Buffer.from(h, "base64").toString("utf8"));`);
+  pkg("@x402/evm", "index.js", "exports.ExactEvmScheme = class { constructor(a) { this.a = a; } };");
+  pkg("viem", "index.js", "");
+  fs.mkdirSync(path.join(work, "node_modules", "viem", "accounts"), { recursive: true });
+  fs.writeFileSync(path.join(work, "node_modules", "viem", "accounts", "index.js"), "exports.privateKeyToAccount = (k) => ({ k });");
+  fs.writeFileSync(path.join(work, "node_modules", "viem", "package.json"), JSON.stringify({ name: "viem", version: "0.0.0", exports: { "./accounts": "./accounts/index.js" } }));
+  const mock = await startMock();
+  try {
+    const out = await new Promise((resolve) => {
+      const child = spawn(process.execPath, [NODE_SCRIPT, mock.url, "--max-usdc=0.01", "--pay"], {
+        env: { PATH: process.env.PATH, EVM_PRIVATE_KEY: DUMMY_KEY },
+        cwd: work,
+      });
+      let stdout = "";
+      let stderr = "";
+      child.stdout.on("data", (d) => (stdout += d));
+      child.stderr.on("data", (d) => (stderr += d));
+      child.on("close", (status) => resolve({ status, stdout, stderr }));
+    });
+    assert.equal(out.status, 0, `libraries installed in the working directory were not found: ${out.stderr}`);
+    assert.equal(JSON.parse(out.stdout).paid, true);
+    assert.equal(mock.requests.filter((q) => q.paid).length, 1);
+  } finally {
+    await mock.close();
+    fs.rmSync(work, { recursive: true, force: true });
+  }
+});
+
+for (const r of runners) {
+  test(`${r.name}: --max-usdc=<value> is accepted like --max-usdc <value>`, async () => {
+    const mock = await startMock();
+    try {
+      const out = await run(r.cmd, [r.script, mock.url, "--max-usdc=0.01"]);
+      assert.equal(out.status, 0, out.stderr);
+      assert.equal(JSON.parse(out.stdout).max_usdc, "0.01");
+      const refused = await run(r.cmd, [r.script, mock.url, "--max-usdc=0.001"]);
+      assert.equal(refused.status, 3);
+    } finally {
+      await mock.close();
+    }
+  });
+}
