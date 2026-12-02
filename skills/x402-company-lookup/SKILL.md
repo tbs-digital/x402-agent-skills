@@ -1,0 +1,47 @@
+---
+name: x402-company-lookup
+description: 'Identify a company from an official register in one paid x402 call (USDC on Base). Resolve a company name or brand to its registry record (SIREN, EU VAT, LEI; Norway, Finland, Ireland, Czechia with country=) with a confidence score, an ambiguous flag and ranked candidates; or look up an exact identifier (SIREN, SIRET, VAT, LEI, orgnr, Y-tunnus, CRO number, ICO) and get legal name, status, legal form, address, officers (France, Norway) and activity code. Use for KYB, entity resolution, vendor onboarding, "who is this company", "is it still active". Source and licence in every answer. 0.004 USDC resolve, 0.002 lookup. Needs x402-pay-and-call.'
+license: MIT
+compatibility: 'HTTPS access to x402.tbs-digital.com; paying needs the x402-pay-and-call skill.'
+metadata:
+  version: "0.1.0"
+  contact: x402@tbs-digital.com
+---
+
+# Company registers by x402
+
+Paying: use the `x402-pay-and-call` skill (price check first, then pay only after the user agrees to the price, with a maximum per call). Base address: `https://x402.tbs-digital.com`.
+
+## Routes
+
+| Route | Price (USDC) | Parameters |
+|---|---|---|
+| `GET /company/resolve` | 0.004 | `name` or `vat`; `country`; optional `director`, `city` |
+| `GET /company/lookup` | 0.002 | `id`, `id_type`; optional `country` |
+
+Examples: `/company/resolve?name=TotalEnergies&country=fr`, `/company/lookup?id=542051180&id_type=siren`.
+
+Values:
+- `country` of resolve: `fr`, `eu`, `global`, `no`, `fi`, `ie` or `cz`. For `no`, `fi`, `ie`, `cz` the national register is asked by name (with GLEIF) and only entities of that country come back; a name is then required.
+- `id_type` of lookup: `siren`, `siret`, `vat`, `lei`, or `orgnr`, `y_tunnus`, `cro_number`, `ico` together with the matching `country` (`no`, `fi`, `ie`, `cz`). `country` is needed for a Norwegian organisation number (9 digits, the shape of a SIREN), a Finnish Y-tunnus (such as 0112038-9), an Irish CRO number and a Czech ICO (8 digits).
+- `director`: an officer surname, matched against French officers only. `city`: the registered-office city.
+
+Per-country detail of the answer: `references/coverage.md`.
+
+## Which call
+
+1. You hold an identifier: call `lookup` only (0.002).
+2. You hold a name: call `resolve` (0.004). Its `best` entry already carries the registration numbers and the address. Call `lookup` afterwards only if you need the officers or the activity code.
+
+## Traps
+
+- Read `best.confidence` and `best.ambiguous` before using `best`. When ambiguous, confirm with `city`, `director` or `country`, or pick the right entry from `candidates`.
+- A name that matches nothing closely answers 404 `NO_DATA` with the closest names, not billed. A register that cannot be read answers 503, not billed.
+- Registers return matches in their own order and a bounded part is read: for a common word, send the full registered name. Compare names without the company-type words of the country (Oyj, ASA, a. s., Designated Activity Company).
+- Covered today: France, EU VAT (VIES), global LEI (GLEIF), Norway, Finland, Ireland, Czechia. For another country, tell the user it is not covered and send a `/feedback` of kind `missing` (free).
+- `status` and `record_updated_at` can be null where a register gives nothing: do not read a null status as closed.
+- Every answer carries its source, licence and retrieval time: quote them.
+
+## Never billed
+
+400 for a bad parameter, 404 when nothing matches, 503 when a register cannot be read.
