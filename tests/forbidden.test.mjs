@@ -161,9 +161,13 @@ test("the scripts make requests only to the user-supplied URL (checked against o
   }
 });
 
-test("git: no remote is configured", () => {
-  const r = spawnSync("git", ["-C", ROOT, "remote"], { encoding: "utf8" });
-  assert.equal(r.stdout.trim(), "", "this repository must not have a remote before publication");
+test("git: a remote, when there is one, is the public repository and nothing else", () => {
+  // A clone of the public repository has origin = github.com/tbs-digital/x402-agent-skills; the working copy the
+  // owner publishes from has none (publish-skills.sh pushes by URL). Any other remote would send this work elsewhere.
+  const r = spawnSync("git", ["-C", ROOT, "remote", "-v"], { encoding: "utf8" });
+  for (const line of r.stdout.split("\n").filter(Boolean)) {
+    assert.match(line, /\sgithub\.com[/:]tbs-digital\/x402-agent-skills(\.git)?\s|\shttps:\/\/github\.com\/tbs-digital\/x402-agent-skills(\.git)?\s/, `unexpected remote: ${line}`);
+  }
 });
 
 test("the saved documents carry no field that reports our own usage", () => {
