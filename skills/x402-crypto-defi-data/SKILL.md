@@ -1,7 +1,7 @@
 ---
 name: x402-crypto-defi-data
 description: 'Get crypto and DeFi numbers in one paid x402 call (USDC on Base): USD token prices with observation time (btc, eth, sol, usdc, usdt, bnb, xrp, ada, doge, pol, or any DefiLlama coin key), market cap, 24h volume, supply, rank and 24h change, DeFi TVL by protocol or chain, best-APY yield pools with filters (chain, project, token, stablecoin, minimum TVL), or a bundle of price, market, top chains and top yields. Use for portfolio, trading, treasury and yield agents. Prices and market data are not real-time ticks: read observed_at. 0.002 USDC per call. Needs x402-pay-and-call.'
-license: MIT
+license: MIT-0
 compatibility: 'HTTPS access to x402.tbs-digital.com; paying needs the x402-pay-and-call skill.'
 metadata:
   version: "0.1.0"

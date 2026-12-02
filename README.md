@@ -82,4 +82,4 @@ x402@tbs-digital.com. Terms and privacy notice of the service: `https://x402.tbs
 
 ## License
 
-MIT, see `LICENSE`.
+MIT-0 (MIT No Attribution), see `LICENSE`.

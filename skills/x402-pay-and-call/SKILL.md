@@ -1,7 +1,7 @@
 ---
 name: x402-pay-and-call
 description: 'Pay an x402 API per call in USDC on Base and read the answer, with no account and no API key. Use when a request returns HTTP 402 Payment Required, when you need to call a pay-per-call endpoint at x402.tbs-digital.com, check a price before paying, or learn which requests are free and which are never billed (bad request 400, empty answer 404, source failure 503). Gives the check-then-pay flow, a working client in Node and Python with a hard maximum per call, how to read the price and the settlement receipt, and the free routes. Start here before any other x402 skill.'
-license: MIT
+license: MIT-0
 compatibility: 'Needs HTTPS access to x402.tbs-digital.com. Node 20+ or Python 3.10+. Paying needs a wallet that holds USDC on Base mainnet, supplied by the user through the EVM_PRIVATE_KEY environment variable.'
 metadata:
   version: "0.1.0"

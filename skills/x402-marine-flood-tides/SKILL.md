@@ -1,7 +1,7 @@
 ---
 name: x402-marine-flood-tides
 description: 'Get sea and river conditions for a coastal or river coordinate through pay-per-call x402 routes (USDC on Base): significant wave height, swell, wave period and direction, ocean current; hourly sea level with high and low tide times; river discharge and flood risk. Use for shipping, offshore, fishing, surfing, port operations, flood forecasting, insurance or river logistics. Inland or open-water points return a free 404 NO_DATA. Tides are a global sea-level model, not a harmonic tide table, not for navigation. 0.002 USDC per call. Needs the x402-pay-and-call skill.'
-license: MIT
+license: MIT-0
 compatibility: 'HTTPS access to x402.tbs-digital.com; paying needs the x402-pay-and-call skill.'
 metadata:
   version: "0.1.0"

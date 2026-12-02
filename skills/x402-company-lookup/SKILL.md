@@ -1,7 +1,7 @@
 ---
 name: x402-company-lookup
 description: 'Identify a company from an official register in one paid x402 call (USDC on Base). Resolve a company name or brand to its registry record (SIREN, EU VAT, LEI; Norway, Finland, Ireland, Czechia with country=) with a confidence score, an ambiguous flag and ranked candidates; or look up an exact identifier (SIREN, SIRET, VAT, LEI, orgnr, Y-tunnus, CRO number, ICO) and get legal name, status, legal form, address, officers (France, Norway) and activity code. Use for KYB, entity resolution, vendor onboarding, "who is this company", "is it still active". Source and licence in every answer. 0.004 USDC resolve, 0.002 lookup. Needs x402-pay-and-call.'
-license: MIT
+license: MIT-0
 compatibility: 'HTTPS access to x402.tbs-digital.com; paying needs the x402-pay-and-call skill.'
 metadata:
   version: "0.1.0"

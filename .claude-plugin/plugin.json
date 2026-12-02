@@ -4,6 +4,6 @@
   "description": "Agent skills for paying x402 APIs per call in USDC on Base: weather, company registers, sanctions screening, SEC filings, geocoding, crypto data, YouTube transcripts.",
   "author": { "name": "TBS Digital", "email": "x402@tbs-digital.com" },
   "homepage": "https://x402.tbs-digital.com/docs",
-  "license": "MIT",
+  "license": "MIT-0",
   "keywords": ["x402", "usdc", "base", "pay-per-call", "agent-skills", "micropayments"]
 }

@@ -68,7 +68,7 @@ for (const name of skillNames) {
     assert.ok(front.description.length >= 1 && front.description.length <= 1024, `description is ${front.description.length} characters`);
     assert.doesNotMatch(front.description, /<[a-z/]/i, "no XML tags in the description");
     assert.ok(front.compatibility && front.compatibility.length <= 500);
-    assert.equal(front.license, "MIT");
+    assert.equal(front.license, "MIT-0");
     for (const v of Object.values(front.metadata)) assert.equal(typeof v, "string", "metadata values are strings");
     assert.ok(body.split("\n").length < 500, "body under 500 lines");
     assert.match(front.description, /x402/i, "the description names x402");
@@ -246,14 +246,14 @@ test("plugin.json and marketplace.json agree and point at the skills", () => {
   const reserved = ["agent-skills", "anthropic-agent-skills", "claude-plugins-official", "claude-code-plugins"];
   assert.ok(!reserved.includes(market.name) && !/^claudeai-/.test(market.name));
   assert.match(market.name, /^[A-Za-z0-9._-]+$/);
-  assert.equal(plugin.license, "MIT");
+  assert.equal(plugin.license, "MIT-0");
   assert.equal(plugin.author.email, "x402@tbs-digital.com");
   assert.ok(fs.existsSync(path.join(ROOT, "skills")));
 });
 
 test("README, LICENSE, AGENTS.md and MAINTAINING.md exist; the README names the install lines and the contact", () => {
   for (const f of ["README.md", "LICENSE", "AGENTS.md", "MAINTAINING.md", "SECURITY.md"]) assert.ok(fs.existsSync(path.join(ROOT, f)), f);
-  assert.match(fs.readFileSync(path.join(ROOT, "LICENSE"), "utf8"), /^MIT License/);
+  assert.match(fs.readFileSync(path.join(ROOT, "LICENSE"), "utf8"), /^MIT No Attribution/);
   const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
   for (const needle of ["/plugin marketplace add", "npx skills add", "total budget", "x402@tbs-digital.com", "EVM_PRIVATE_KEY", "USDC", "Base"]) {
     assert.ok(readme.includes(needle), `README lacks "${needle}"`);

@@ -1,7 +1,7 @@
 ---
 name: x402-youtube-transcript
 description: 'Get the transcript of a public YouTube video by URL or id through a paid x402 call (USDC on Base): the original-language captions as plain text, timestamped segments, SRT or VTT, with title, channel, duration, language and word count. Use to summarize, quote, search or translate a video. Never machine-translated captions. The 402 states the price for that video before you pay. If a video has no captions, request a machine transcript (free to start, paid on delivery) and poll the job. Playlist listing is free. From 0.01 USDC per transcript. Needs x402-pay-and-call.'
-license: MIT
+license: MIT-0
 compatibility: 'HTTPS access to x402.tbs-digital.com; paying needs the x402-pay-and-call skill.'
 metadata:
   version: "0.1.0"

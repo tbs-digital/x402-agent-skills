@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Agent skills for paying x402 APIs per call in USDC on Base.",
-  "license": "MIT",
+  "license": "MIT-0",
   "scripts": {
     "test": "node --test"
   }

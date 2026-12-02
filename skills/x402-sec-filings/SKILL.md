@@ -1,7 +1,7 @@
 ---
 name: x402-sec-filings
 description: 'Look up a US public company in SEC EDGAR through paid x402 calls (USDC on Base): resolve a ticker or company name to its 10-digit CIK, list recent filings (10-K, 10-Q, 8-K and other forms) with the direct sec.gov document URL, or pull XBRL financial facts (revenue, net income, operating income, assets, liabilities, equity, cash, EPS; us-gaap and IFRS) where every value cites its accession number, form and filing date. Use for equity research, due diligence, earnings and annual-report questions. Not real-time quotes. 0.002 USDC per call, 0.003 for facts. Needs x402-pay-and-call.'
-license: MIT
+license: MIT-0
 compatibility: 'HTTPS access to x402.tbs-digital.com; paying needs the x402-pay-and-call skill.'
 metadata:
   version: "0.1.0"

@@ -53,7 +53,7 @@ If you change the paying scripts, run them once against the local mock with the 
 ## Publish checklist
 
 1. The repository gets its public address: replace every `OWNER` in one pass, add `repository` to `.claude-plugin/plugin.json`, then `node tests/tools/prepublish.mjs` must print `prepublish: ok` (it fails until then, on purpose).
-2. Licence: the repository is MIT. Decide MIT or MIT-0 before submitting to a directory that republishes under MIT-0; if MIT-0, change `LICENSE`, the `license:` line of each `SKILL.md`, `plugin.json`, `package.json` and the README in one commit.
+2. Licence: MIT-0 (decided 2026-12-02: ClawHub republishes every skill under MIT-0, so one licence serves every directory). A change of licence touches `LICENSE`, the `license:` line of each `SKILL.md`, `plugin.json`, `package.json`, the README and the licence assertions of `tests/skills.test.mjs` in one commit.
 3. Repository About line: Agent Skills to call pay-per-call x402 APIs (weather, company registers, sanctions screening, SEC filings, geocoding, crypto data, YouTube transcripts), paid in USDC on Base. Topics: `agent-skills`, `claude-skills`, `claude-code-plugin`, `claude-code-marketplace`, `codex-skills`, `openclaw-skills`, `skill-md`, `agentskills`, `x402`, `http-402`, `ai-payments`, `agentic-payments`, `usdc`, `base`, `micropayments`, `pay-per-call`.
 4. The skill folder names of this repository (`x402-pay-and-call`, `x402-weather-forecast`, `x402-crypto-defi-data`, `x402-sanctions-screening`...) are the names to submit to every directory; the plugin name is permanent once published.
 5. A paying skill submitted to a directory is a separate decision of the owner: the total-budget rule and the per-call cap are in `x402-pay-and-call`.

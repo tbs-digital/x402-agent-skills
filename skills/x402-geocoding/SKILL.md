@@ -1,7 +1,7 @@
 ---
 name: x402-geocoding
 description: 'Geocode in one paid x402 call (USDC on Base): turn a city, town, region or landmark into latitude, longitude, country code, admin regions, population and IANA timezone; turn coordinates into the nearest city, locality, subdivision and country; or list up to 20 candidate places for a name to choose between namesakes like Springfield. Use before any location-based call (weather, marine, tides) or whenever a place name is ambiguous. Place names only, no street addresses or house numbers. 0.002 USDC per call. Needs x402-pay-and-call.'
-license: MIT
+license: MIT-0
 compatibility: 'HTTPS access to x402.tbs-digital.com; paying needs the x402-pay-and-call skill.'
 metadata:
   version: "0.1.0"
