@@ -26,19 +26,19 @@ Every skill except the first one names its routes, parameters, prices and traps,
 Many agents at once (Claude Code, Codex, Cursor, Gemini CLI and others) with the `skills` CLI:
 
 ```
-npx skills add OWNER/x402-agent-skills
+npx skills add tbs-digital/x402-agent-skills
 ```
 
 Claude Code (plugin marketplace):
 
 ```
-/plugin marketplace add OWNER/x402-agent-skills
+/plugin marketplace add tbs-digital/x402-agent-skills
 /plugin install x402-agent-skills@tbs-x402
 ```
 
-OpenAI Codex: use the skill installer with the GitHub folder URL of a skill (for example `https://github.com/OWNER/x402-agent-skills/tree/main/skills/x402-pay-and-call`), or copy the folders of `skills/` into `.agents/skills/` of your project or `~/.agents/skills/`.
+OpenAI Codex: use the skill installer with the GitHub folder URL of a skill (for example `https://github.com/tbs-digital/x402-agent-skills/tree/main/skills/x402-pay-and-call`), or copy the folders of `skills/` into `.agents/skills/` of your project or `~/.agents/skills/`.
 
-Gemini CLI: `gemini skills install https://github.com/OWNER/x402-agent-skills --path skills/x402-pay-and-call` (repeat with each skill folder you want).
+Gemini CLI: `gemini skills install https://github.com/tbs-digital/x402-agent-skills --path skills/x402-pay-and-call` (repeat with each skill folder you want).
 
 Any other client that reads Agent Skills: copy the folders of `skills/` into the folder where that client looks for skills. `AGENTS.md` at the root gives the short version for agents that read it.
 
