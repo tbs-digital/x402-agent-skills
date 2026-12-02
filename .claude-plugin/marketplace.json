@@ -1,0 +1,14 @@
+{
+  "name": "tbs-x402",
+  "owner": { "name": "TBS Digital", "email": "x402@tbs-digital.com" },
+  "description": "Skills that let an AI agent call the x402 pay-per-call APIs of TBS Digital, paying in USDC on Base.",
+  "plugins": [
+    {
+      "name": "x402-agent-skills",
+      "source": "./",
+      "description": "Agent skills for paying x402 APIs per call in USDC on Base: weather, company registers, sanctions screening, SEC filings, geocoding, crypto data, YouTube transcripts.",
+      "category": "data",
+      "tags": ["x402", "usdc", "base", "pay-per-call", "weather", "sanctions", "sec", "geocoding"]
+    }
+  ]
+}

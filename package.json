@@ -1,0 +1,11 @@
+{
+  "name": "x402-agent-skills",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Agent skills for paying x402 APIs per call in USDC on Base.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  }
+}
