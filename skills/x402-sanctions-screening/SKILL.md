@@ -4,7 +4,7 @@ description: 'Screen a person or organisation name against the OFAC SDN and UN c
 license: MIT-0
 compatibility: 'HTTPS access to x402.tbs-digital.com; paying needs the x402-pay-and-call skill.'
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   contact: x402@tbs-digital.com
 ---
 
@@ -22,7 +22,7 @@ Paying: use the `x402-pay-and-call` skill (same repository: install it too if it
 Example: `/screen/entity?name=Vladimir%20Putin`.
 
 - `name`: a person or an organisation, at most 200 characters.
-- `type`: `individual` or `entity`. `min_score`: a number from 0 to 1 (default 0.6). `limit`: 1 to 50 (default 10).
+- `type`: `individual` or `entity`. `min_score`: a number from 0.5 to 1 (default 0.6; a lower value is refused with a free 400). `limit`: 1 to 50 (default 10).
 
 Before paying, call the free `GET /screen/status`: it gives `refreshed_at` for each list and the entries per list. Quote those dates in your report.
 
