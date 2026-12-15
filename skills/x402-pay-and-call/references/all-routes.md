@@ -13,7 +13,7 @@ Generated from `tests/fixtures/openapi.json` by `tests/tools/make-all-routes.mjs
 | `GET /weather/solar` | 0.002 | `city`, `lat`, `lon`, `timezone`, `language`, `country` |
 | `GET /weather/agriculture` | 0.003 | `city`, `lat`, `lon`, `timezone`, `language`, `country` |
 | `GET /weather/tides` | 0.002 | `city`, `lat`, `lon`, `timezone`, `language`, `country`, `hours` |
-| `GET /company/resolve` | 0.004 | `name`, `vat`, `country`, `director`, `city` |
+| `GET /company/resolve` | 0.004 | `name`, `vat`, `domain`, `country`, `director`, `city` |
 | `GET /company/lookup` | 0.002 | `id`, `id_type`, `country` |
 | `GET /crypto/price` | 0.002 | `symbols`, `coins` |
 | `GET /crypto/market` | 0.002 | `symbol`, `id` |
