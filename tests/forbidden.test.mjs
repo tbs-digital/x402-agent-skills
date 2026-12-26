@@ -47,6 +47,8 @@ test("only our domain and the public tool sites are named", () => {
     "agentskills.io",
     "sec.gov", // filing links returned by the sec route
     "youtube.com", // input of the transcript route
+    "example.com", // reserved for documentation (RFC 2606): inputs of the domain routes
+    "example.org",
     "npmjs.com",
     "pypi.org",
   ];
@@ -61,11 +63,11 @@ test("only our domain and the public tool sites are named", () => {
   assert.deepEqual(bad, []);
 });
 
-test("the only e-mail address is x402@tbs-digital.com", () => {
+test("the only e-mail address is x402@tbs-digital.com, apart from the reserved example.com", () => {
   const bad = [];
   for (const { rel, n, line } of lines()) {
     for (const m of line.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)) {
-      if (m[0] !== "x402@tbs-digital.com") bad.push(`${rel}:${n} ${m[0]}`);
+      if (m[0] !== "x402@tbs-digital.com" && !m[0].endsWith("@example.com")) bad.push(`${rel}:${n} ${m[0]}`);
     }
   }
   assert.deepEqual(bad, []);

@@ -31,3 +31,7 @@ Generated from `tests/fixtures/openapi.json` by `tests/tools/make-all-routes.mjs
 | `GET /geo/reverse` | 0.002 | `lat`, `lon`, `latitude`, `longitude`, `q` |
 | `GET /geo/places` | 0.002 | `q`, `count`, `limit`, `city`, `query`, `name`, `address`, `language`, `country` |
 | `GET /youtube/transcript` | 0.01 | `url`, `lang`, `format`, `job_id` |
+| `GET /domain/whois` | 0.005 | `domain` |
+| `GET /domain/dns` | 0.002 | `domain`, `types` |
+| `GET /domain/ssl` | 0.003 | `host` |
+| `GET /domain/email` | 0.002 | `email` |

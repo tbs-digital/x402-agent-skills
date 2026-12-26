@@ -50,6 +50,7 @@ const EXPECTED = [
   "x402-sec-filings",
   "x402-geocoding",
   "x402-youtube-transcript",
+  "x402-domain-lookup",
   "x402-check-endpoint-or-payment",
 ];
 

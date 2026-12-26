@@ -6,9 +6,9 @@
     {
       "name": "x402-agent-skills",
       "source": "./",
-      "description": "Agent skills for paying x402 APIs per call in USDC on Base: weather, company registers, sanctions screening, SEC filings, geocoding, crypto data, YouTube transcripts.",
+      "description": "Agent skills for paying x402 APIs per call in USDC on Base: weather, company registers, sanctions screening, SEC filings, geocoding, crypto data, YouTube transcripts, domain lookups.",
       "category": "data",
-      "tags": ["x402", "usdc", "base", "pay-per-call", "weather", "sanctions", "sec", "geocoding"]
+      "tags": ["x402", "usdc", "base", "pay-per-call", "weather", "sanctions", "sec", "geocoding", "domain", "whois", "dns"]
     }
   ]
 }

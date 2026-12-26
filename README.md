@@ -17,6 +17,7 @@ The folders in `skills/` follow the open Agent Skills format (`<name>/SKILL.md`,
 | `x402-sec-filings` | US public company: ticker to CIK, filings list, XBRL financial facts |
 | `x402-geocoding` | Place name to coordinates, coordinates to place, candidate places for a name |
 | `x402-youtube-transcript` | Transcript of a YouTube video, or a machine transcript when there are no captions |
+| `x402-domain-lookup` | Domain registration (whois over RDAP), DNS records, TLS certificate of a host, e-mail address check |
 | `x402-check-endpoint-or-payment` | Is an x402 endpoint payable now; did a USDC payment settle; test your own x402 client |
 
 Every skill except the first one names its routes, parameters, prices and traps, and points to `x402-pay-and-call` for the payment.

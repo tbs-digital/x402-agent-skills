@@ -4,13 +4,13 @@ description: 'Pay an x402 API per call in USDC on Base and read the answer, with
 license: MIT-0
 compatibility: 'Needs HTTPS access to x402.tbs-digital.com. Node 20+ or Python 3.10+. Paying needs a wallet that holds USDC on Base mainnet, supplied by the user through the EVM_PRIVATE_KEY environment variable.'
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   contact: x402@tbs-digital.com
 ---
 
 # Pay an x402 route and read the answer
 
-Every paid route lives at one address, `https://x402.tbs-digital.com/<route>`. You pay per call in USDC on Base mainnet (network `eip155:8453`, scheme `exact`). No account, no API key. The other skills of this set (weather, company, sanctions, SEC, geocoding, crypto, YouTube, checks) name the routes; this one explains how to pay for them.
+Every paid route lives at one address, `https://x402.tbs-digital.com/<route>`. You pay per call in USDC on Base mainnet (network `eip155:8453`, scheme `exact`). No account, no API key. The other skills of this set (weather, company, sanctions, SEC, geocoding, crypto, YouTube, domain names, checks) name the routes; this one explains how to pay for them.
 
 ## Rules for the agent (read first)
 
@@ -103,6 +103,7 @@ Paid 200 bodies start with `request_id`, `generated_at` and `source`, then the r
 | US public company filings and financial facts | `x402-sec-filings` |
 | Place name to coordinates and back | `x402-geocoding` |
 | YouTube transcript | `x402-youtube-transcript` |
+| Domain whois, DNS records, TLS certificate, e-mail address check | `x402-domain-lookup` |
 | Is this x402 endpoint payable, did my payment settle | `x402-check-endpoint-or-payment` |
 
 All paid routes with their prices: `references/all-routes.md`. Challenge fields: `references/challenge.md`.
