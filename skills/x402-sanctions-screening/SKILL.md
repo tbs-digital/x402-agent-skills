@@ -1,10 +1,10 @@
 ---
 name: x402-sanctions-screening
-description: 'Screen a person or organisation name against the OFAC SDN and UN consolidated sanctions lists in one paid x402 call (USDC on Base), with aliases, fuzzy matching and scored matches (score, list, program, type, source reference). Use for AML, KYC and KYB checks before onboarding a customer, paying a vendor or releasing funds. Also returns possible_matches (respelled or reordered names) and first_pass_review, a strong, moderate or weak label per match (weak is likely a coincidence: review if cheap, not a verdict). Latin letters only; wallets are not screened. Informational, not legal advice. 0.004 USDC per call. Needs x402-pay-and-call.'
+description: 'Screen a person or company name against the OFAC SDN and UN sanctions lists for AML, KYC and KYB, with aliases, fuzzy matching and scores. Use before onboarding a customer, paying a vendor or releasing funds. Each match carries its list, program, type and source reference; also possible_matches (respelled or reordered names) and first_pass_review, a strong, moderate or weak label per match (weak is likely a coincidence: review if cheap, not a verdict). Latin letters only; wallets are not screened. Informational, not legal advice. Paid per call with x402 (USDC on Base, no account): 0.004 USDC. Needs x402-pay-and-call.'
 license: MIT-0
 compatibility: 'HTTPS access to x402.tbs-digital.com; paying needs the x402-pay-and-call skill.'
 metadata:
-  version: "0.1.1"
+  version: "0.2.0"
   contact: x402@tbs-digital.com
 ---
 

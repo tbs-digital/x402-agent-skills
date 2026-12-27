@@ -1,10 +1,10 @@
 ---
 name: x402-pay-and-call
-description: 'Pay an x402 API per call in USDC on Base and read the answer, with no account and no API key. Use when a request returns HTTP 402 Payment Required, when you need to call a pay-per-call endpoint at x402.tbs-digital.com, check a price before paying, or learn which requests are free and which are never billed (bad request 400, empty answer 404, source failure 503). Gives the check-then-pay flow, a working client in Node and Python with a hard maximum per call, how to read the price and the settlement receipt, and the free routes. Start here before any other x402 skill.'
+description: 'Handles HTTP 402 Payment Required: reads the price free, says what is never billed, pays in USDC on Base with a client that enforces a cap. Start here before any other x402 skill: it carries the check-then-pay flow for the pay-per-call API at x402.tbs-digital.com, a working client in Node and Python with a hard maximum per call, how to read the price and the settlement receipt, the free routes, and the requests that cost nothing (bad request 400, no data 404, source failure 503). No account and no API key. The scripts pay only with an explicit --pay under a maximum; the user''s yes comes first.'
 license: MIT-0
 compatibility: 'Needs HTTPS access to x402.tbs-digital.com. Node 20+ or Python 3.10+. Paying needs a wallet that holds USDC on Base mainnet, supplied by the user through the EVM_PRIVATE_KEY environment variable.'
 metadata:
-  version: "0.1.1"
+  version: "0.2.0"
   contact: x402@tbs-digital.com
 ---
 
@@ -18,8 +18,9 @@ Every paid route lives at one address, `https://x402.tbs-digital.com/<route>`. Y
 2. Run with `--pay` only after the user has said yes to that route and that price in this conversation. A standing instruction like "use x402 when useful" is not a yes to a specific payment.
 3. Always pass `--max-usdc`. It is enforced by the script before anything is signed, and a second time by the x402 client library.
 4. The private key comes only from the environment variable `EVM_PRIVATE_KEY`. Never ask the user to paste it into the chat, never write it in a file, a command line or a log. Do not create a wallet for the user: they bring their own, funded with USDC on Base.
-5. Only Base mainnet USDC is accepted. The script refuses any other network or asset.
-6. Agree a total budget for the task with the user before the first payment. Keep a running total of what was paid; stop and ask when the next call would take the total past the budget, and report the total after each paid call. `--max-usdc` caps one call only.
+5. Rules 1, 2 and 7 are yours to keep: the script has no prompt and counts no total. If the user has no wallet kept for this purpose, suggest one with a small balance, since the wallet balance is the only absolute limit.
+6. Only Base mainnet USDC is accepted. The script refuses any other network or asset.
+7. Agree a total budget for the task with the user before the first payment. Keep a running total of what was paid; stop and ask when the next call would take the total past the budget, and report the total after each paid call. `--max-usdc` caps one call only.
 
 ## The flow
 
@@ -56,7 +57,7 @@ EVM_PRIVATE_KEY=... .x402venv/bin/python <skill>/scripts/x402_call.py "<url>" --
 
 Both print one JSON object: `status`, `paid`, `price_usdc`, `receipt` and `body`. Exit codes: 0 ok, 1 HTTP error, 2 usage, 3 refused (price above the maximum, other network or asset, other host), 4 payment libraries missing, 5 key missing or malformed.
 
-The scripts call only `x402.tbs-digital.com` over https. If your agent already has a tool that signs x402 payments and enforces a maximum per payment, you may use it instead; the same rules 1 to 6 apply.
+The scripts call only `x402.tbs-digital.com` over https. If your agent already has a tool that signs x402 payments and enforces a maximum per payment, you may use it instead; the same rules 1 to 7 apply.
 
 A normal HTTP client (curl, requests, httpx, fetch) with a `User-Agent` that names your agent works. Python's bare `urllib` signature and `libwww-perl` can be refused by the edge before the service answers (HTTP 403, `error code: 1010`): the scripts send their own `User-Agent`.
 
@@ -68,7 +69,7 @@ A normal HTTP client (curl, requests, httpx, fetch) with a `User-Agent` that nam
 | `GET /llms.txt` | the catalog in plain text and the guarantees |
 | `GET /.well-known/x402.json` | machine descriptor of the paid routes |
 | `GET /docs` | human documentation |
-| `GET /<service>/health` | liveness of weather, company, crypto, screen, sec, geo, youtube |
+| `GET /<service>/health` | liveness of weather, company, crypto, screen, sec, geo, youtube, domain |
 | `GET /proof` | the seller's own check of each paid route, with the time of the last check; it is the seller checking itself, on the seller's clock |
 | `GET /screen/status` | freshness of the sanctions lists |
 | `POST /feedback` | tell us what is missing, wrong or could be better (see below) |
@@ -81,7 +82,7 @@ These sentences are the guarantees published in `llms.txt`:
 > The HTTP 402 answer states the exact price of your request in its payment-required header, before you pay anything.
 > A request that carries parameters, one of them missing or invalid, is refused with HTTP 400 and is never billed. A request with no parameter at all gets the 402 with the price.
 > Where a route finds no data it answers HTTP 404 and is not billed
-> A sanctions screening that matches nobody is a result (HTTP 200, match_count 0) and is billed.
+> A sanctions screening that matches nobody is a result (HTTP 200, match_count 0) and is billed. So are the two verdicts of the domain service: registered false for a name nobody holds, and domain_exists false for an e-mail domain that does not exist.
 > When the data source fails, the route answers HTTP 503 and is not billed.
 > A payment that fails to settle is answered with HTTP 402, never with data.
 

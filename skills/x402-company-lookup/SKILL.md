@@ -1,10 +1,10 @@
 ---
 name: x402-company-lookup
-description: 'Identify a company from an official register in one paid x402 call (USDC on Base). Resolve a company name, brand or website domain to its registry record (SIREN, EU VAT, LEI; Norway, Finland, Ireland, Czechia with country=) with a confidence score, an ambiguous flag and ranked candidates; or look up an exact identifier (SIREN, SIRET, VAT, LEI, orgnr, Y-tunnus, CRO number, ICO) and get legal name, status, legal form, address, officers (France, Norway) and activity code. Use for KYB, entity resolution, vendor onboarding, "who is this company", "who runs this website", "is it still active". Source and licence in every answer. 0.004 USDC resolve, 0.002 lookup. Needs x402-pay-and-call.'
+description: 'Find a company in official registers by name, website or number (SIREN, VAT, LEI): legal name, status, address, officers, activity code. Covers France, EU VAT, global LEI, and Norway, Finland, Ireland, Czechia with country=. A name, brand or website domain resolves to the registry record with a confidence score, an ambiguous flag and ranked candidates; an exact identifier (SIREN, SIRET, VAT, LEI, orgnr, Y-tunnus, CRO number, ICO) returns the record itself. Officers for France and Norway only. Use for KYB, entity resolution, vendor onboarding, "who runs this website", "is it still active". Source and licence in every answer. Paid per call with x402 (USDC on Base, no account): 0.004 USDC resolve, 0.002 lookup. Needs x402-pay-and-call.'
 license: MIT-0
 compatibility: 'HTTPS access to x402.tbs-digital.com; paying needs the x402-pay-and-call skill.'
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   contact: x402@tbs-digital.com
 ---
 

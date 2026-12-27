@@ -40,6 +40,11 @@ The challenge request is unpaid and free. Nothing in the tests calls the service
 | The challenge changes network, asset or scheme | the `checkChallenge` and mock tests fail | read the new challenge first; the scripts accept only USDC on Base (`eip155:8453`, scheme `exact`) and must stay that way unless the service announces more |
 | A free document disappears from `llms.txt` | `free documents named in the skills are listed` | remove it from the skills |
 
+## How a description and the landing page are written
+
+- Clients cut a long description when many skills are installed (seen at about 140 characters). The first 140 characters say the whole job, in the words a user would use; the details, the price and the payment protocol come after. `tests/skills.test.mjs` lists, per skill, what that opening has to say.
+- `README.md` is the page every link leads to. Its table prices, its example answer, its links and its guarantees are checked against the saved documents and the skills. What the scripts enforce (maximum per call, `--pay`) is said apart from what the skill only asks of the agent (the user's yes, the total budget).
+
 ## Rules for what goes into the repository
 
 The repository is public. The scan in `tests/forbidden.test.mjs` enforces them: only the hosts it lists, only `x402@tbs-digital.com` as contact, no key-shaped string, no figures about usage or sales, no network other than Base announced as accepted, no unreleased feature. Prices come only from `x-payment-info`; guarantees are copied from `llms.txt`.
@@ -54,7 +59,7 @@ If you change the paying scripts, run them once against the local mock with the 
 
 1. The repository gets its public address: replace every `OWNER` in one pass, add `repository` to `.claude-plugin/plugin.json`, then `node tests/tools/prepublish.mjs` must print `prepublish: ok` (it fails until then, on purpose).
 2. Licence: MIT-0 (decided 2026-12-02: ClawHub republishes every skill under MIT-0, so one licence serves every directory). A change of licence touches `LICENSE`, the `license:` line of each `SKILL.md`, `plugin.json`, `package.json`, the README and the licence assertions of `tests/skills.test.mjs` in one commit.
-3. Repository About line: Agent Skills to call pay-per-call x402 APIs (weather, company registers, sanctions screening, SEC filings, geocoding, crypto data, YouTube transcripts, domain lookups), paid in USDC on Base. Topics: `agent-skills`, `claude-skills`, `claude-code-plugin`, `claude-code-marketplace`, `codex-skills`, `openclaw-skills`, `skill-md`, `agentskills`, `x402`, `http-402`, `ai-payments`, `agentic-payments`, `usdc`, `base`, `micropayments`, `pay-per-call`.
+3. Repository About line: Skills that let AI agents fetch weather, company registers, sanctions screening, SEC filings, crypto and DeFi data, geocoding, YouTube transcripts and domain whois, DNS and TLS, paid per call in USDC on Base through x402. No account, no API key. Topics: `agent-skills`, `claude-skills`, `claude-code-plugin`, `claude-code-marketplace`, `codex-skills`, `openclaw-skills`, `skill-md`, `agentskills`, `x402`, `http-402`, `ai-payments`, `agentic-payments`, `usdc`, `base`, `micropayments`, `pay-per-call`.
 4. The skill folder names of this repository (`x402-pay-and-call`, `x402-weather-forecast`, `x402-crypto-defi-data`, `x402-sanctions-screening`...) are the names to submit to every directory; the plugin name is permanent once published.
 5. A paying skill submitted to a directory is a separate decision of the owner: the total-budget rule and the per-call cap are in `x402-pay-and-call`.
 

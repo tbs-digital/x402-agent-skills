@@ -275,3 +275,84 @@ test("no skill file asks the agent to put a personal detail of the user in a req
   const pay = fs.readFileSync(path.join(ROOT, "skills", "x402-pay-and-call", "SKILL.md"), "utf8");
   assert.match(pay, /Send no personal data of the user/);
 });
+
+// ---- what a reader sees first ----
+
+// Clients cut long descriptions when many skills are installed (seen at about 140 characters): the job of the skill has
+// to be said before the cut. Each skill names here what must be readable in that opening.
+const OPENING = 140;
+const OPENING_WORDS = {
+  "x402-pay-and-call": [/HTTP 402/, /price/i, /never billed/i, /USDC on Base/],
+  "x402-weather-forecast": [/forecast/i, /past/i, /air quality/i, /pollen/i, /solar/i, /soil/i],
+  "x402-marine-flood-tides": [/tide/i, /sea level/i, /wave/i, /swell/i, /river discharge/i, /flood/i],
+  "x402-company-lookup": [/regist/i, /website/i, /SIREN/, /VAT/, /LEI/, /status/i, /officers/i],
+  "x402-sanctions-screening": [/OFAC/, /\bUN\b/, /AML/, /KYC/],
+  "x402-crypto-defi-data": [/price/i, /market cap/i, /volume/i, /TVL/, /yield/i],
+  "x402-sec-filings": [/10-K/, /10-Q/, /8-K/, /net income/i, /CIK/],
+  "x402-geocoding": [/latitude/i, /timezone/i, /coordinates/i, /share a name/i],
+  "x402-youtube-transcript": [/YouTube/, /captions/i, /SRT/, /machine transcript/i, /playlist/i],
+  "x402-domain-lookup": [/whois/i, /expiry/i, /DNS/, /MX/, /certificate/i, /e-mail/i, /disposable/i],
+  "x402-check-endpoint-or-payment": [/settle/i, /payable/i, /client/i],
+};
+for (const name of skillNames) {
+  test(`${name}: the first ${OPENING} characters of the description say the whole job, the rest says the price`, () => {
+    const d = skills[name].front.description;
+    const opening = d.slice(0, OPENING);
+    assert.ok(OPENING_WORDS[name], `add ${name} to OPENING_WORDS`);
+    for (const re of OPENING_WORDS[name]) assert.match(opening, re, `the opening of ${name} does not say ${re}`);
+    if (name !== "x402-pay-and-call") assert.match(d, /Paid per call with x402 \(USDC on Base, no account\)/);
+  });
+}
+
+const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
+
+test("the README table links every skill, and its price is the price range of the skill's own route table", () => {
+  for (const name of skillNames) {
+    const row = readme.split("\n").find((l) => l.startsWith("| ") && l.includes(`(skills/${name}/SKILL.md)`));
+    assert.ok(row, `no row of the README links ${name}`);
+    const cell = row.split("|").at(-2).trim();
+    if (name === "x402-pay-and-call") {
+      assert.equal(cell, "none of its own");
+      continue;
+    }
+    const prices = [];
+    let open = false;
+    for (const l of skills[name].body.split("\n").filter((x) => /^\| `GET \//.test(x))) {
+      const price = l.split("|")[2];
+      const n = /\d+\.\d+/.exec(price)?.[0];
+      if (n) prices.push(n);
+      if (/and up/.test(price)) open = true;
+    }
+    prices.sort();
+    const [min, max] = [prices[0], prices.at(-1)];
+    assert.equal(open ? cell.split(";")[0] : cell, open ? `from ${min}` : min === max ? min : `${min} to ${max}`, name);
+  }
+});
+
+test("the relative links of the README lead to files of the repository", () => {
+  const links = [...readme.matchAll(/\]\(([^)#][^)]*)\)/g)].map((m) => m[1]).filter((l) => !/^https?:/.test(l));
+  assert.ok(links.length >= 12);
+  for (const l of links) assert.ok(fs.existsSync(path.join(ROOT, l)), `broken link ${l}`);
+});
+
+test("the answer shown in the README is an excerpt of the published example of /weather/current", () => {
+  const shown = JSON.parse(/```json\n([\s\S]*?)```/.exec(readme)[1]);
+  const example = api.paths["/weather/current"].get.responses["200"].content["application/json"].example;
+  const within = (part, whole, where) => {
+    if (part === null || typeof part !== "object") return assert.deepEqual(part, whole, where);
+    for (const [k, v] of Object.entries(part)) within(v, whole?.[k], `${where}.${k}`);
+  };
+  within(shown, example, "example");
+});
+
+test("the services named for /health are those of llms.txt", () => {
+  const listed = /<service>\/health \(([^)]*)\)/.exec(llms)[1];
+  const row = skills["x402-pay-and-call"].body.split("\n").find((l) => l.includes("GET /<service>/health"));
+  assert.ok(row.includes(`liveness of ${listed} |`), `the health row must list: ${listed}`);
+});
+
+test("both places that say what is not billed also say which empty answers are billed", () => {
+  const billed = /A sanctions screening that matches nobody [^\n]*?and is billed\. So are [^.]*\./.exec(llms)[0];
+  assert.ok(readme.includes(billed), "README");
+  assert.ok(skills["x402-pay-and-call"].body.includes(billed), "x402-pay-and-call");
+});

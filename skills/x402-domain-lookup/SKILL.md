@@ -1,10 +1,10 @@
 ---
 name: x402-domain-lookup
-description: 'Look up an Internet domain in one paid x402 call (USDC on Base): whois over RDAP (registered or not, registrar, created, updated and expiry dates, status codes, nameservers, DNSSEC), DNS records (A, AAAA, MX, TXT, NS, CNAME, SOA, CAA with TTLs), the TLS certificate of a host (issuer, names covered, days remaining, chain and host name validity), or an e-mail address check (syntax, mail exchangers, disposable and role flags, no message sent). Use for domain availability and expiry checks, certificate monitoring, mail setup debugging and sign-up address checks. 0.002 to 0.005 USDC per call. Needs x402-pay-and-call.'
+description: 'Domain whois (registrar, expiry date), DNS records (MX, TXT, NS), TLS certificate expiry of a host, and e-mail address or disposable check. whois over RDAP says registered or not, creation and update dates, status codes, nameservers and DNSSEC; DNS adds A, AAAA, CNAME, SOA and CAA with TTLs; the certificate check gives issuer, names covered, days remaining, chain and host name validity; the e-mail check reads syntax, mail exchangers and role flags, and sends no message. Paid per call with x402 (USDC on Base, no account): 0.002 to 0.005 USDC. Needs x402-pay-and-call.'
 license: MIT-0
 compatibility: 'HTTPS access to x402.tbs-digital.com; paying needs the x402-pay-and-call skill.'
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   contact: x402@tbs-digital.com
 ---
 

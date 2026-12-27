@@ -1,10 +1,10 @@
 ---
 name: x402-check-endpoint-or-payment
-description: 'Check an x402 endpoint or payment before you trust it (USDC on Base). /crypto/x402-check: send the https URL of an x402 endpoint and learn if it is payable now (verdict payable, malformed, not_x402 or unreachable, with the quoted price, network, asset and pay_to), fresh at each call and never paying. /crypto/payment-status: did my USDC payment settle on Base? Send the tx hash or the PAYMENT-RESPONSE receipt and get settled, mismatch, reverted or pending, with transfers and confirmations read from two nodes. /crypto/ping: pay once to test your own x402 client. 0.002 USDC per call. Needs x402-pay-and-call.'
+description: 'Checks if a USDC payment settled on Base, if an x402 endpoint is payable before paying it, and tests an x402 client with one real paid call. /crypto/payment-status: send the tx hash or the PAYMENT-RESPONSE receipt and get settled, mismatch, reverted or pending, with transfers and confirmations read from two nodes. /crypto/x402-check: send the https URL of an endpoint and get a verdict (payable, malformed, not_x402 or unreachable) with the quoted price, network, asset and pay_to, fresh at each call and never paying. /crypto/ping: pay once to test your client. Paid per call with x402 (USDC on Base, no account): 0.002 USDC. Needs x402-pay-and-call.'
 license: MIT-0
 compatibility: 'HTTPS access to x402.tbs-digital.com; paying needs the x402-pay-and-call skill.'
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   contact: x402@tbs-digital.com
 ---
 

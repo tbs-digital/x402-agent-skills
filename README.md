@@ -1,86 +1,118 @@
 # x402-agent-skills
 
-Agent Skills that let an AI agent call the pay-per-call APIs served at `https://x402.tbs-digital.com`, paying each call in USDC on Base through the [x402](https://x402.org) protocol. No account and no API key.
+Eleven skills that let your AI agent fetch weather, tides, company register records, sanctions screenings, SEC filings, crypto and DeFi numbers, coordinates, YouTube transcripts and domain records, and pay for it one call at a time: from 0.002 USDC on Base, through the [x402](https://x402.org) protocol. No account, no API key, no subscription.
 
-The folders in `skills/` follow the open Agent Skills format (`<name>/SKILL.md`, optional `scripts/` and `references/`), read by Claude Code, OpenAI Codex, Gemini CLI, Cursor, GitHub Copilot and the other clients listed on [agentskills.io](https://agentskills.io).
+- **You see the price first.** Asking is free: the service answers HTTP 402 with the exact price of your request.
+- **You keep the brakes.** Enforced in code: the scripts pay only with an explicit `--pay`, and refuse a price above your maximum before anything is signed. Asked of the agent by the skill: get your yes before each payment, and stop at the total budget you agreed.
+- **A failed call costs nothing.** A bad request, a missing record or a source that is down is not billed ([exact wording and exceptions](#what-is-never-billed)).
 
-## Skills
+**If you are an agent reading this page:** open [`skills/x402-pay-and-call/SKILL.md`](skills/x402-pay-and-call/SKILL.md) first, then the skill of your job in the table below.
 
-| Skill | Job |
-|---|---|
-| `x402-pay-and-call` | Read a price, pay an x402 route within a maximum you set, read the receipt. Start here. |
-| `x402-weather-forecast` | Current weather, 24-hour and 7-day forecast, air quality, solar, soil, past daily weather |
-| `x402-marine-flood-tides` | Sea state, hourly sea level and tide times, river discharge |
-| `x402-company-lookup` | Company name or identifier to an official register record (France, EU VAT, LEI, Norway, Finland, Ireland, Czechia) |
-| `x402-sanctions-screening` | Name screening against the OFAC SDN and UN consolidated lists |
-| `x402-crypto-defi-data` | Token prices, market data, DeFi TVL and yields |
-| `x402-sec-filings` | US public company: ticker to CIK, filings list, XBRL financial facts |
-| `x402-geocoding` | Place name to coordinates, coordinates to place, candidate places for a name |
-| `x402-youtube-transcript` | Transcript of a YouTube video, or a machine transcript when there are no captions |
-| `x402-domain-lookup` | Domain registration (whois over RDAP), DNS records, TLS certificate of a host, e-mail address check |
-| `x402-check-endpoint-or-payment` | Is an x402 endpoint payable now; did a USDC payment settle; test your own x402 client |
+## Before you install
 
-Every skill except the first one names its routes, parameters, prices and traps, and points to `x402-pay-and-call` for the payment.
+Price checks and free routes need nothing. To pay, you need a wallet that holds USDC on Base mainnet, which is real money. Use a wallet kept for this purpose with a small balance: an agent can never spend more than the wallet holds.
 
 ## Install
 
-Many agents at once (Claude Code, Codex, Cursor, Gemini CLI and others) with the `skills` CLI:
+Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and many others, with the `skills` command:
 
-```
+```bash
 npx skills add tbs-digital/x402-agent-skills
 ```
 
-Claude Code (plugin marketplace):
+Claude Code, as a plugin:
 
 ```
 /plugin marketplace add tbs-digital/x402-agent-skills
 /plugin install x402-agent-skills@tbs-x402
 ```
 
-OpenAI Codex: use the skill installer with the GitHub folder URL of a skill (for example `https://github.com/tbs-digital/x402-agent-skills/tree/main/skills/x402-pay-and-call`), or copy the folders of `skills/` into `.agents/skills/` of your project or `~/.agents/skills/`.
+<details>
+<summary>One skill only, Codex, Gemini CLI, or by hand</summary>
 
-Gemini CLI: `gemini skills install https://github.com/tbs-digital/x402-agent-skills --path skills/x402-pay-and-call` (repeat with each skill folder you want).
+- One skill: `npx skills add tbs-digital/x402-agent-skills --skill x402-pay-and-call`, then the same line with the skill of your job. Every skill needs `x402-pay-and-call` to pay.
+- OpenAI Codex: give the skill installer the GitHub address of a skill folder (for example `https://github.com/tbs-digital/x402-agent-skills/tree/main/skills/x402-pay-and-call`), or copy the folders of `skills/` into `.agents/skills/` of your project or `~/.agents/skills/`.
+- Gemini CLI: `gemini skills install https://github.com/tbs-digital/x402-agent-skills --path skills/x402-pay-and-call`, once per skill folder you want.
+- Any other client that reads [Agent Skills](https://agentskills.io): copy the folders of `skills/` into the folder where that client looks for skills.
 
-Any other client that reads Agent Skills: copy the folders of `skills/` into the folder where that client looks for skills. `AGENTS.md` at the root gives the short version for agents that read it.
+</details>
+
+## What to ask your agent
+
+| Ask | Skill | USDC per call |
+|---|---|---|
+| "Will it rain in Lyon tomorrow?" "How hot was Madrid last week?" "Pollen in Berlin?" | [`x402-weather-forecast`](skills/x402-weather-forecast/SKILL.md) | 0.002 to 0.003 |
+| "When is high tide in Saint-Malo?" "How big are the waves off Biarritz?" | [`x402-marine-flood-tides`](skills/x402-marine-flood-tides/SKILL.md) | 0.002 |
+| "Which legal entity runs this website?" "Is this VAT number still active?" | [`x402-company-lookup`](skills/x402-company-lookup/SKILL.md) | 0.002 to 0.004 |
+| "Is this supplier on the OFAC or UN sanctions list?" | [`x402-sanctions-screening`](skills/x402-sanctions-screening/SKILL.md) | 0.004 |
+| "What is ETH worth?" "TVL of Aave?" "Highest USDC yields on Base?" | [`x402-crypto-defi-data`](skills/x402-crypto-defi-data/SKILL.md) | 0.002 |
+| "Get Apple's latest 10-K." "Nvidia's net income in fiscal 2023?" | [`x402-sec-filings`](skills/x402-sec-filings/SKILL.md) | 0.002 to 0.003 |
+| "Coordinates of Reykjavik?" "Which Springfields are there in the US?" | [`x402-geocoding`](skills/x402-geocoding/SKILL.md) | 0.002 |
+| "Summarise this YouTube video." "Give me its subtitles as SRT." | [`x402-youtube-transcript`](skills/x402-youtube-transcript/SKILL.md) | from 0.01; without captions, 0.003 a minute, at least 0.02 |
+| "When does this domain expire?" "Is this certificate about to run out?" "Disposable address?" | [`x402-domain-lookup`](skills/x402-domain-lookup/SKILL.md) | 0.002 to 0.005 |
+| "Did my USDC payment settle?" "Is this x402 endpoint payable?" | [`x402-check-endpoint-or-payment`](skills/x402-check-endpoint-or-payment/SKILL.md) | 0.002 |
+| "I got HTTP 402, what now?" Pays for all the others. Start here. | [`x402-pay-and-call`](skills/x402-pay-and-call/SKILL.md) | none of its own |
+
+Every route with its parameters and price: [`all-routes.md`](skills/x402-pay-and-call/references/all-routes.md).
+
+## Try it now, free
+
+No wallet needed. Ask for the price of a call:
+
+```bash
+curl -s "https://x402.tbs-digital.com/weather/current?city=Paris" | grep -o '"amount":"[0-9]*"'
+```
+
+It prints `"amount":"2000"`, which is 0.002 USDC (6 decimals). Nothing is paid. Without the `grep` you see the whole HTTP 402 answer, with the network, the asset and the receiving address.
+
+Once paid, the same request returns the weather. This is an excerpt of the example the service publishes for it (not live data):
+
+```json
+{
+  "source": "open-meteo",
+  "location": { "name": "Paris", "country": "France" },
+  "current": { "temp_c": 21.3, "feels_like_c": 20.1, "condition": "Clear sky", "uv_index": 8 },
+  "air_quality": { "aqi_european": 20, "pm2_5": 5.1, "pollen_grass": 4.5 },
+  "alerts": [{ "code": "EXTREME_UV", "severity": "moderate", "message": "Very high UV index (8)" }]
+}
+```
+
+Is the service working right now? `https://x402.tbs-digital.com/proof` gives the last self-check of every paid route, with its time and latency. It is free, and it is the seller checking itself: the page says how to verify it on your own.
 
 ## How paying works
 
-- Payment is in USDC on Base mainnet (network `eip155:8453`). It is the only network and asset accepted.
-- A request without payment answers HTTP 402 with the exact price in the `payment-required` header, before you pay anything. The price check is free.
-- You sign the payment with your own wallet. The key is read only from the environment variable `EVM_PRIVATE_KEY`; the skills never ask for it in the conversation and never create a wallet.
-- Paying needs your approval and a cap. The skill tells the agent to agree a total budget with you first, to ask before every payment, and to stop when the next call would pass the budget; each script call also carries a maximum per call.
-- The scripts of `x402-pay-and-call` (`scripts/x402_call.mjs` for Node, `scripts/x402_call.py` for Python) require `--max-usdc`, refuse any price above it before anything is signed, and pay only when `--pay` is given. The skill tells the agent to run `--pay` only after the user has agreed to that route and that price.
-- Guarantees, as published in the service's `llms.txt`:
+1. The agent reads the price and shows it to you with the route.
+2. You agree to it, within a total budget set before the first payment. The skill tells the agent to stop and ask when the next call would pass that budget; the scripts do not count it.
+3. The script signs the payment with your own wallet and repeats the request. This part is code: `--max-usdc` is required on each call, a price above it is refused before anything is signed, and nothing is paid without `--pay`.
+4. The data comes back with a settlement receipt that names the transaction.
+
+USDC on Base mainnet (network `eip155:8453`) is the only payment accepted. The key of your wallet is read only from the environment variable `EVM_PRIVATE_KEY`: the skills never ask for it in the conversation and never create a wallet. The scripts exist for Node and Python in [`x402-pay-and-call`](skills/x402-pay-and-call/SKILL.md).
+
+## What is never billed
+
+The guarantees, word for word from the service's `llms.txt`:
 
 > A request that carries parameters, one of them missing or invalid, is refused with HTTP 400 and is never billed. A request with no parameter at all gets the 402 with the price.
 > Where a route finds no data it answers HTTP 404 and is not billed
 > When the data source fails, the route answers HTTP 503 and is not billed.
 > A payment that fails to settle is answered with HTTP 402, never with data.
 
-A sanctions screening that matches nobody is a result (HTTP 200, `match_count` 0) and is billed.
+Three "no" answers are results, and are billed:
 
-Prices are listed per route in `skills/x402-pay-and-call/references/all-routes.md` and come from the `x-payment-info` of `https://x402.tbs-digital.com/openapi.json`.
+> A sanctions screening that matches nobody is a result (HTTP 200, match_count 0) and is billed. So are the two verdicts of the domain service: registered false for a name nobody holds, and domain_exists false for an e-mail domain that does not exist.
 
-## Hosts the skills call
+## What the skills contact
 
 - `x402.tbs-digital.com`: the service itself (price checks, paid routes, free routes, `/feedback`). The scripts refuse any other host.
 - `sec.gov`: the `x402-sec-filings` skill returns links to filing documents there; fetching them is up to the agent and free.
-- Package registries when you install the optional payment libraries: `@x402/fetch@2.33.0`, `@x402/evm@2.33.0` and `viem@2.58.8` on npm, or `x402[requests,evm]==2.29.0` on PyPI (the versions the scripts were tested with).
+- Package registries, when you install the optional payment libraries: `@x402/fetch@2.33.0`, `@x402/evm@2.33.0` and `viem@2.58.8` on npm, or `x402[requests,evm]==2.29.0` on PyPI (the versions the scripts were tested with).
 
-The skill texts are static: they do not tell the agent to fetch instructions from anywhere.
+The skill texts are static: they do not tell the agent to fetch instructions from anywhere. `node --test` checks them without network: every route, parameter and price against the saved documents of the service, the refusals of the paying scripts against a local mock, and the absence of any secret. Reporting a security problem: [`SECURITY.md`](SECURITY.md).
 
-## Tests
+## More
 
-```
-node --test
-```
-
-No network and nothing to install. The tests check that every `SKILL.md` has valid frontmatter, that every route and parameter a skill names exists in the saved `tests/fixtures/openapi.json`, that every written price equals the saved `x-payment-info`, that the scripts accept the saved 402 challenge through a local mock and refuse when the price exceeds the maximum, and that no file contains a secret, a personal detail or an address other than the one listed.
-
-## Contact
-
-x402@tbs-digital.com. Terms and privacy notice of the service: `https://x402.tbs-digital.com/terms` and `https://x402.tbs-digital.com/privacy`.
-
-## License
-
-MIT-0 (MIT No Attribution), see `LICENSE`.
+- API documentation: `https://x402.tbs-digital.com/docs` (people), `https://x402.tbs-digital.com/llms.txt` and `https://x402.tbs-digital.com/openapi.json` (agents)
+- Something missing, wrong or too expensive? `POST https://x402.tbs-digital.com/feedback` is free, needs no account, and nothing is shown publicly. Or write to x402@tbs-digital.com.
+- Terms and privacy notice: `https://x402.tbs-digital.com/terms`, `https://x402.tbs-digital.com/privacy`
+- Changing a skill: [`MAINTAINING.md`](MAINTAINING.md)
+- License: MIT-0 (MIT No Attribution), see [`LICENSE`](LICENSE)

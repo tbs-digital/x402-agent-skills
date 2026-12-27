@@ -1,10 +1,10 @@
 ---
 name: x402-weather-forecast
-description: 'Get weather for a city or coordinates through pay-per-call x402 routes (USDC on Base): current conditions, 24-hour and 7-day forecast, air quality and pollen, solar radiation, soil and evapotranspiration, severe-weather alerts, or past daily weather for a date range. Use when an agent asks "what is the weather in Paris", "will it rain", "UV or pollen today", "air quality index", "sunrise and moon phase", "PV yield", "irrigation scheduling", "was it hot last week". One call of /weather/current replaces separate forecast, air-quality and astronomy lookups. 0.002 USDC per call, 0.003 for soil. Needs the x402-pay-and-call skill.'
+description: 'Weather for a city or coordinates: current, 7-day forecast, past daily temperatures, air quality, pollen, solar radiation, soil, irrigation. Also 24-hour hourly series, severe-weather alerts, UV, sunrise and moon phase, evapotranspiration. Use for "what is the weather in Paris", "will it rain", "pollen today", "PV yield", "was it hot last week". One call of /weather/current replaces separate forecast, air-quality and astronomy lookups. Paid per call with x402 (USDC on Base, no account): 0.002 USDC, 0.003 for soil. Needs x402-pay-and-call.'
 license: MIT-0
 compatibility: 'HTTPS access to x402.tbs-digital.com; paying needs the x402-pay-and-call skill.'
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   contact: x402@tbs-digital.com
 ---
 
