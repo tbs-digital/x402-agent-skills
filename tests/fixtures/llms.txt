@@ -2,6 +2,9 @@
 
 > Agent-payable data APIs on Base mainnet (USDC via x402). No API key, no signup: an AI agent discovers an endpoint, receives HTTP 402 with the payment challenge, pays in stablecoin, and gets the data. Unified schema, stablecoin settlement, one call per need.
 
+## Agent Skills (free)
+- [x402-agent-skills](https://github.com/tbs-digital/x402-agent-skills): free, open-source skills (SKILL.md) for Claude Code, Codex, Cursor, Gemini CLI and other agents: one per job, plus one that reads the price of a call and pays it within a maximum you set. Install: npx skills add tbs-digital/x402-agent-skills
+
 ## Weather & climate
 - [/weather/current](https://x402.tbs-digital.com/weather/current): $0.002 USDC — Weather forecast by city name or coordinates: current temperature, feels-like, conditions, humidity, wind and gusts, pressure, UV, precipitation, plus 24-hour hourly and 7-day daily forecast, air quality, solar radiation, sunrise/sunset, moon phase and rule-derived alerts (heat, freeze, wind, rain, thunderstorm, UV). One call replaces separate forecast, air-quality and astronomy lookups. Local timezone.
 - [/weather/historical](https://x402.tbs-digital.com/weather/historical): $0.002 USDC — Historical daily weather (archive): temperature min/max, precipitation, conditions for a past date range. City or lat/lon. start/end optional — defaults to last 7 complete UTC days.
