@@ -93,8 +93,11 @@ USDC on Base mainnet (network `eip155:8453`) is the only payment accepted. The k
 The guarantees, word for word from the service's `llms.txt`:
 
 > A request that carries parameters, one of them missing or invalid, is refused with HTTP 400 and is never billed. A request with no parameter at all gets the 402 with the price.
+>
 > Where a route finds no data it answers HTTP 404 and is not billed
+>
 > When the data source fails, the route answers HTTP 503 and is not billed.
+>
 > A payment that fails to settle is answered with HTTP 402, never with data.
 
 Three "no" answers are results, and are billed:

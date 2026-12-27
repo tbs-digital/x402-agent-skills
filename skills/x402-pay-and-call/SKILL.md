@@ -80,10 +80,15 @@ A normal HTTP client (curl, requests, httpx, fetch) with a `User-Agent` that nam
 These sentences are the guarantees published in `llms.txt`:
 
 > The HTTP 402 answer states the exact price of your request in its payment-required header, before you pay anything.
+>
 > A request that carries parameters, one of them missing or invalid, is refused with HTTP 400 and is never billed. A request with no parameter at all gets the 402 with the price.
+>
 > Where a route finds no data it answers HTTP 404 and is not billed
+>
 > A sanctions screening that matches nobody is a result (HTTP 200, match_count 0) and is billed. So are the two verdicts of the domain service: registered false for a name nobody holds, and domain_exists false for an e-mail domain that does not exist.
+>
 > When the data source fails, the route answers HTTP 503 and is not billed.
+>
 > A payment that fails to settle is answered with HTTP 402, never with data.
 
 Every paid answer carries `request_id` and `generated_at`. Each paid route publishes a free example of its answer in `/openapi.json`; another input can return fewer fields or another block.
