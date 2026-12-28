@@ -23,6 +23,7 @@ Generated from `tests/fixtures/openapi.json` by `tests/tools/make-all-routes.mjs
 | `GET /crypto/payment-status` | 0.002 | `tx`, `receipt`, `pay_to`, `payer`, `amount`, `sent_at` |
 | `GET /crypto/x402-check` | 0.002 | `url`, `method` |
 | `GET /crypto/ping` | 0.002 | `echo` |
+| `GET /crypto/fx` | 0.002 | `base`, `symbols`, `amount`, `date`, `from`, `to` |
 | `GET /screen/entity` | 0.004 | `name`, `type`, `min_score`, `limit` |
 | `GET /sec/resolve` | 0.002 | `ticker`, `name` |
 | `GET /sec/filings` | 0.002 | `ticker`, `cik`, `type`, `form`, `limit` |

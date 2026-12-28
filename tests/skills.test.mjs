@@ -287,7 +287,7 @@ const OPENING_WORDS = {
   "x402-marine-flood-tides": [/tide/i, /sea level/i, /wave/i, /swell/i, /river discharge/i, /flood/i],
   "x402-company-lookup": [/regist/i, /website/i, /SIREN/, /VAT/, /LEI/, /status/i, /officers/i],
   "x402-sanctions-screening": [/OFAC/, /\bUN\b/, /AML/, /KYC/],
-  "x402-crypto-defi-data": [/price/i, /market cap/i, /volume/i, /TVL/, /yield/i],
+  "x402-crypto-defi-data": [/price/i, /market cap/i, /volume/i, /TVL/, /yield/i, /exchange rates/i],
   "x402-sec-filings": [/10-K/, /10-Q/, /8-K/, /net income/i, /CIK/],
   "x402-geocoding": [/latitude/i, /timezone/i, /coordinates/i, /share a name/i],
   "x402-youtube-transcript": [/YouTube/, /captions/i, /SRT/, /machine transcript/i, /playlist/i],

@@ -45,7 +45,7 @@ Claude Code, as a plugin:
 | "When is high tide in Saint-Malo?" "How big are the waves off Biarritz?" | [`x402-marine-flood-tides`](skills/x402-marine-flood-tides/SKILL.md) | 0.002 |
 | "Which legal entity runs this website?" "Is this VAT number still active?" | [`x402-company-lookup`](skills/x402-company-lookup/SKILL.md) | 0.002 to 0.004 |
 | "Is this supplier on the OFAC or UN sanctions list?" | [`x402-sanctions-screening`](skills/x402-sanctions-screening/SKILL.md) | 0.004 |
-| "What is ETH worth?" "TVL of Aave?" "Highest USDC yields on Base?" | [`x402-crypto-defi-data`](skills/x402-crypto-defi-data/SKILL.md) | 0.002 |
+| "What is ETH worth?" "TVL of Aave?" "Highest USDC yields on Base?" "100 USD in EUR at the ECB rate?" | [`x402-crypto-defi-data`](skills/x402-crypto-defi-data/SKILL.md) | 0.002 |
 | "Get Apple's latest 10-K." "Nvidia's net income in fiscal 2023?" | [`x402-sec-filings`](skills/x402-sec-filings/SKILL.md) | 0.002 to 0.003 |
 | "Coordinates of Reykjavik?" "Which Springfields are there in the US?" | [`x402-geocoding`](skills/x402-geocoding/SKILL.md) | 0.002 |
 | "Summarise this YouTube video." "Give me its subtitles as SRT." | [`x402-youtube-transcript`](skills/x402-youtube-transcript/SKILL.md) | from 0.01; without captions, 0.003 a minute, at least 0.02 |
